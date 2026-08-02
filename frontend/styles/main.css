@@ -1,0 +1,26 @@
+/* ==========================================================
+   MAIN STYLESHEET ENTRY POINT
+   Modular Architecture for High Readability & Performance
+   ========================================================== */
+
+@import './variables.css';
+@import './hero.css';
+@import './layout.css';
+@import './nav.css';
+@import './components.css';
+
+/* Utility & Micro Animation Keyframes */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 300ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore our authentic Indian menu featuring Old Delhi Butter Chicken, Hyderabadi Biryanis, Tandoori Kebabs, Thalis, Mithai, and Masala Chai.">
+  <meta name="theme-color" content="#14356A">
+  <title>Desi Rasoi | Authentic Indian Menu System</title>
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+
+  <!-- Sticky Main Header with Glassmorphism & Status Dot -->
+  <header class="app-header" id="app-header">
+    <div class="header-container">
+      <a href="#" class="brand-logo" id="brand-logo-link" aria-label="Desi Rasoi Home">
+        <span>🍲 Desi Rasoi</span>
+        <span class="brand-badge">Indian Menu</span>
+      </a>
+      <div class="db-status-pill" id="db-status-pill">
+        <span class="status-dot"></span>
+        <span>MySQL Connected</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Enhanced Hero Section with Glowing Accents & Feature Chips -->
+  <section class="hero-section" id="hero-section">
+    <div class="hero-content">
+      <div class="hero-tag">✨ Authentic Indian Culinary Experience</div>
+      <h1 class="hero-title">Royal Indian Flavors & <span class="hero-title-highlight">Heritage Recipes</span></h1>
+      <p class="hero-subtitle">Discover authentic Biryanis, Tandoori Delights, Rich Curries, Fresh Naans & Traditional Sweets.</p>
+      
+      <div class="hero-stats-row">
+        <div class="stat-chip"><span>🍲</span> 50+ Authentic Dishes</div>
+        <div class="stat-chip"><span>🔥</span> Clay Oven Tandoor</div>
+        <div class="stat-chip"><span>🌿</span> 100% Pure & Fresh Spices</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content & Filter Controls -->
+  <main id="main-content">
+    <div class="controls-container">
+      
+      <!-- Live Search Box -->
+      <div class="search-wrapper">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input 
+          type="text" 
+          id="search-input" 
+          class="search-input" 
+          placeholder="Search Paneer, Biryani, Butter Chicken, Chai..." 
+          aria-label="Search Indian dishes, ingredients, or tags"
+        />
+      </div>
+
+      <!-- Category Navigation Tabs -->
+      <nav class="category-nav" id="category-nav" aria-label="Menu categories">
+        <!-- Dynamic category tab buttons rendered via JS -->
+      </nav>
+    </div>
+
+    <!-- Dynamic Menu Grid Section -->
+    <section class="menu-section" id="menu-section" aria-live="polite">
+      <div class="menu-grid" id="menu-grid">
+        <!-- Menu cards dynamically loaded via app.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Item Detail Modal -->
+  <div class="modal-overlay" id="item-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-container" id="modal-container">
+      <button class="modal-close" id="close-modal-btn" aria-label="Close modal">&times;</button>
+      <div id="modal-body">
+        <!-- Modal details inserted dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- App Footer -->
+  <footer class="app-footer" id="app-footer">
+    <p>&copy; 2026 Desi Rasoi. All rights reserved. Built with <span class="footer-highlight">HTML5, CSS3, JS & MySQL</span>.</p>
+  </footer>
+
+  <!-- Script Modules -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

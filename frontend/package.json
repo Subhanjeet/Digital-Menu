@@ -1,0 +1,19 @@
+{
+  "name": "menu-system-frontend",
+  "version": "1.0.0",
+  "description": "Frontend UI for Interactive Menu System",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve -l 3000 .",
+    "dev": "npx serve -l 3000 ."
+  },
+  "keywords": [
+    "frontend",
+    "menu",
+    "html",
+    "css",
+    "js"
+  ],
+  "author": "",
+  "license": "ISC"
+}

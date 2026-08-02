@@ -1,0 +1,94 @@
+/* ==========================================================
+   SEARCH & NAVIGATION COMPONENT STYLES
+   Sleek single-line horizontal scrolling bar
+   ========================================================== */
+
+.controls-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-md) var(--space-sm);
+}
+
+.search-wrapper {
+  max-width: 480px;
+  margin: 0 auto var(--space-md);
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  min-height: var(--touch-target-min);
+  padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-xl);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  border: 2px solid var(--color-neutral-border);
+  border-radius: var(--radius-full);
+  outline: none;
+  transition: var(--transition-micro);
+  background-color: #FFFFFF;
+}
+
+.search-input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-neutral-muted);
+  pointer-events: none;
+}
+
+/* Horizontal single-row category navigation */
+.category-nav {
+  display: flex;
+  gap: var(--space-xs);
+  justify-content: center;
+  align-items: center;
+  overflow-x: auto;
+  padding: 6px var(--space-xs);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  white-space: nowrap;
+}
+
+.category-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.category-tab {
+  flex-shrink: 0;
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-neutral-border);
+  border-radius: var(--radius-full);
+  background-color: #FFFFFF;
+  color: var(--color-neutral-body);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-micro);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  white-space: nowrap;
+}
+
+.category-tab:hover,
+.category-tab:focus-visible {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background-color: var(--color-secondary-blue-light);
+  outline: none;
+}
+
+.category-tab.active {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  border-color: var(--color-primary);
+  box-shadow: 0 2px 8px rgba(20, 53, 106, 0.25);
+}

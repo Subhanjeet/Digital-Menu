@@ -1,0 +1,33 @@
+/* ==========================================================
+   LAYOUT, GRID CONTAINER & FOOTER STYLES
+   ========================================================== */
+
+/* Main Grid Section Container */
+.menu-section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-md);
+  min-height: 400px;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-md);
+}
+
+/* App Footer */
+.app-footer {
+  background-color: var(--color-primary-dark);
+  color: var(--color-neutral-muted);
+  text-align: center;
+  padding: var(--space-lg) var(--space-md);
+  margin-top: var(--space-xl);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: var(--font-size-sm);
+}
+
+.footer-highlight {
+  color: var(--color-accent);
+  font-weight: 600;
+}

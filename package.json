@@ -1,0 +1,19 @@
+{
+  "name": "menu-system",
+  "version": "1.0.0",
+  "description": "Static and dynamic menu system with Node/Express/MySQL backend and HTML/CSS/JS frontend",
+  "scripts": {
+    "start": "npm run start --prefix backend",
+    "dev": "npm run dev --prefix backend",
+    "backend": "npm run dev --prefix backend",
+    "frontend": "npm run dev --prefix frontend"
+  },
+  "keywords": [
+    "menu-system",
+    "mysql",
+    "express",
+    "javascript"
+  ],
+  "author": "",
+  "license": "ISC"
+}
