@@ -1,16 +1,16 @@
 /* ==========================================================
-   SEARCH & NAVIGATION COMPONENT STYLES
-   Sleek single-line horizontal scrolling bar
+   AESTHETIC FLOATING CATEGORY DECK & SEARCH STYLES
+   Color System Fix: Crisp Gold Glow, High Contrast & Zero Shadow Bleed
    ========================================================== */
 
 .controls-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: var(--space-md) var(--space-md) var(--space-sm);
+  padding: var(--space-md) var(--space-md) var(--space-xs);
 }
 
 .search-wrapper {
-  max-width: 480px;
+  max-width: 500px;
   margin: 0 auto var(--space-md);
   position: relative;
 }
@@ -18,19 +18,21 @@
 .search-input {
   width: 100%;
   min-height: var(--touch-target-min);
-  padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-xl);
+  padding: var(--space-xs) var(--space-md) var(--space-xs) 44px;
   font-family: inherit;
   font-size: var(--font-size-base);
-  border: 2px solid var(--color-neutral-border);
+  border: 1.5px solid var(--color-gold-border);
   border-radius: var(--radius-full);
   outline: none;
   transition: var(--transition-micro);
-  background-color: #FFFFFF;
+  background-color: var(--color-surface-ivory);
+  box-shadow: var(--shadow-sm);
 }
 
 .search-input:focus {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px var(--color-accent-light);
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+  background-color: #FFFFFF;
 }
 
 .search-icon {
@@ -38,20 +40,31 @@
   left: 16px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--color-neutral-muted);
+  color: var(--color-gold);
   pointer-events: none;
+  width: 18px;
+  height: 18px;
 }
 
-/* Horizontal single-row category navigation */
+/* Floating Category Deck Wrapper */
+.category-nav-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid var(--color-gold-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 20px rgba(11, 27, 54, 0.05);
+}
+
 .category-nav {
   display: flex;
-  gap: var(--space-xs);
-  justify-content: center;
+  gap: 10px;
   align-items: center;
   overflow-x: auto;
-  padding: 6px var(--space-xs);
+  padding: 4px 8px;
   scrollbar-width: none;
-  -ms-overflow-style: none;
   white-space: nowrap;
 }
 
@@ -61,12 +74,12 @@
 
 .category-tab {
   flex-shrink: 0;
-  min-height: var(--touch-target-min);
-  padding: 0 var(--space-md);
-  border: 1px solid var(--color-neutral-border);
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid var(--color-neutral-border);
   border-radius: var(--radius-full);
-  background-color: #FFFFFF;
-  color: var(--color-neutral-body);
+  background: #FFFFFF;
+  color: var(--color-primary-dark);
   font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -74,21 +87,62 @@
   transition: var(--transition-micro);
   display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
-  white-space: nowrap;
+  gap: 8px;
+}
+
+.category-tab:first-child {
+  margin-left: 4px;
+}
+
+.category-tab:last-child {
+  margin-right: 4px;
+}
+
+.category-tab svg.lucide {
+  width: 16px;
+  height: 16px;
+  color: var(--color-primary);
+  transition: var(--transition-micro);
+}
+
+.tab-count-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-secondary-blue-light);
+  color: var(--color-primary);
+  border: 1px solid var(--color-neutral-border);
 }
 
 .category-tab:hover,
 .category-tab:focus-visible {
-  border-color: var(--color-primary);
+  border-color: var(--color-gold);
   color: var(--color-primary);
-  background-color: var(--color-secondary-blue-light);
+  background-color: var(--color-gold-light);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
   outline: none;
 }
 
+/* Active Category Tab - Clean Gold Glow & High Contrast */
 .category-tab.active {
-  background-color: var(--color-primary);
-  color: #FFFFFF;
-  border-color: var(--color-primary);
-  box-shadow: 0 2px 8px rgba(20, 53, 106, 0.25);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  color: #FFE89C;
+  border: 1.5px solid var(--color-gold);
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
+  font-weight: 700;
+  transform: translateY(-2px);
+}
+
+.category-tab.active svg.lucide {
+  color: #FFE89C;
+}
+
+.category-tab.active .tab-count-pill {
+  background: linear-gradient(135deg, var(--color-gold) 0%, #B38F24 100%);
+  color: var(--color-primary-dark);
+  border: none;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(212, 175, 55, 0.4);
 }

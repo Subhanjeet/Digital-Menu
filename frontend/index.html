@@ -3,38 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Explore our authentic Indian menu featuring Old Delhi Butter Chicken, Hyderabadi Biryanis, Tandoori Kebabs, Thalis, Mithai, and Masala Chai.">
+  <meta name="description" content="Explore the authentic menu at Royal Restaurant featuring Old Delhi Butter Chicken, Hyderabadi Biryanis, Tandoori Kebabs, Thalis, Mithai, and Masala Chai.">
   <meta name="theme-color" content="#14356A">
-  <title>Desi Rasoi | Authentic Indian Menu System</title>
+  <title>Royal Restaurant | Royal Indian Culinary Menu</title>
   <link rel="stylesheet" href="./styles/main.css">
+  <!-- Lucide High Performance SVG Vector Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
 
-  <!-- Sticky Main Header with Glassmorphism & Status Dot -->
+  <!-- Sticky Main Header with Glassmorphism -->
   <header class="app-header" id="app-header">
     <div class="header-container">
-      <a href="#" class="brand-logo" id="brand-logo-link" aria-label="Desi Rasoi Home">
-        <span>🍲 Desi Rasoi</span>
+      <a href="#" class="brand-logo" id="brand-logo-link" aria-label="Royal Restaurant Home">
+        <i data-lucide="crown" class="brand-crown-icon"></i>
+        <span>Royal Restaurant</span>
         <span class="brand-badge">Indian Menu</span>
       </a>
-      <div class="db-status-pill" id="db-status-pill">
-        <span class="status-dot"></span>
-        <span>MySQL Connected</span>
-      </div>
     </div>
   </header>
 
-  <!-- Enhanced Hero Section with Glowing Accents & Feature Chips -->
+  <!-- Enhanced Royal Hero Section -->
   <section class="hero-section" id="hero-section">
     <div class="hero-content">
-      <div class="hero-tag">✨ Authentic Indian Culinary Experience</div>
+      <div class="hero-tag">
+        <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i>
+        <span>DAWAT-E-KHAS</span>
+      </div>
       <h1 class="hero-title">Royal Indian Flavors & <span class="hero-title-highlight">Heritage Recipes</span></h1>
       <p class="hero-subtitle">Discover authentic Biryanis, Tandoori Delights, Rich Curries, Fresh Naans & Traditional Sweets.</p>
       
       <div class="hero-stats-row">
-        <div class="stat-chip"><span>🍲</span> 50+ Authentic Dishes</div>
-        <div class="stat-chip"><span>🔥</span> Clay Oven Tandoor</div>
-        <div class="stat-chip"><span>🌿</span> 100% Pure & Fresh Spices</div>
+        <div class="stat-chip"><i data-lucide="utensils" style="width: 15px; height: 15px;"></i> 50+ Royal Dishes</div>
+        <div class="stat-chip"><i data-lucide="flame" style="width: 15px; height: 15px;"></i> Clay Oven Tandoor</div>
+        <div class="stat-chip"><i data-lucide="shield-check" style="width: 15px; height: 15px;"></i> Pure Desi Ghee</div>
       </div>
     </div>
   </section>
@@ -45,7 +47,7 @@
       
       <!-- Live Search Box -->
       <div class="search-wrapper">
-        <span class="search-icon" aria-hidden="true">🔍</span>
+        <i data-lucide="search" class="search-icon" aria-hidden="true"></i>
         <input 
           type="text" 
           id="search-input" 
@@ -55,10 +57,17 @@
         />
       </div>
 
-      <!-- Category Navigation Tabs -->
-      <nav class="category-nav" id="category-nav" aria-label="Menu categories">
-        <!-- Dynamic category tab buttons rendered via JS -->
-      </nav>
+      <!-- 10X Luxury Glassmorphic Category Navigation Wrapper -->
+      <div class="category-nav-wrapper">
+        <nav class="category-nav" id="category-nav" aria-label="Menu categories">
+          <!-- Dynamic category tab buttons rendered via JS -->
+        </nav>
+      </div>
+    </div>
+
+    <!-- Category Header Banner -->
+    <div class="category-header-banner" id="category-header-banner">
+      <!-- Injected dynamically via app.js -->
     </div>
 
     <!-- Dynamic Menu Grid Section -->
@@ -72,7 +81,9 @@
   <!-- Item Detail Modal -->
   <div class="modal-overlay" id="item-modal" aria-hidden="true" role="dialog" aria-modal="true">
     <div class="modal-container" id="modal-container">
-      <button class="modal-close" id="close-modal-btn" aria-label="Close modal">&times;</button>
+      <button class="modal-close" id="close-modal-btn" aria-label="Close modal">
+        <i data-lucide="x"></i>
+      </button>
       <div id="modal-body">
         <!-- Modal details inserted dynamically -->
       </div>
@@ -81,7 +92,7 @@
 
   <!-- App Footer -->
   <footer class="app-footer" id="app-footer">
-    <p>&copy; 2026 Desi Rasoi. All rights reserved. Built with <span class="footer-highlight">HTML5, CSS3, JS & MySQL</span>.</p>
+    <p>&copy; 2026 Royal Restaurant. All rights reserved. Built with <span class="footer-highlight">HTML5, CSS3, JS & Lucide Icons</span>.</p>
   </footer>
 
   <!-- Script Modules -->

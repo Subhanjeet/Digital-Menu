@@ -15,5 +15,9 @@
     "js"
   ],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "lucide": "^1.28.0",
+    "lucide-react": "^1.28.0"
+  }
 }

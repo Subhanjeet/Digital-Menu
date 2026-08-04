@@ -1,0 +1,45 @@
+/* ==========================================================
+   MAIN APP HEADER STYLES - STICKY LUXURY NAV
+   ========================================================== */
+
+.app-header {
+  background: rgba(11, 27, 54, 0.95);
+  backdrop-filter: blur(12px);
+  color: #FFFFFF;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1.5px solid var(--color-gold-border);
+  box-shadow: 0 4px 20px rgba(11, 27, 54, 0.25);
+}
+
+.header-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px var(--space-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  text-decoration: none;
+  color: #FFFFFF;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.brand-badge {
+  background: linear-gradient(135deg, var(--color-gold) 0%, #B38F24 100%);
+  color: var(--color-primary-dark);
+  font-family: var(--font-family);
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  text-transform: uppercase;
+}

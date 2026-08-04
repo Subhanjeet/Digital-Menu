@@ -1,19 +1,21 @@
 /* ==========================================================
-   MAIN STYLESHEET ENTRY POINT
-   Modular Architecture for High Readability & Performance
+   MAIN STYLESHEET ENTRY POINT - 5-STAR MICHELIN SYSTEM
    ========================================================== */
 
 @import './variables.css';
+@import './header.css';
 @import './hero.css';
 @import './layout.css';
 @import './nav.css';
-@import './components.css';
+@import './banner.css';
+@import './cards.css';
+@import './modal.css';
 
-/* Utility & Micro Animation Keyframes */
+/* Micro Animation Keyframes */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -22,5 +24,5 @@
 }
 
 .animate-fade-in {
-  animation: fadeIn 300ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: fadeIn 150ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }

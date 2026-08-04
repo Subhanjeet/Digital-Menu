@@ -1,0 +1,13 @@
+{
+  "name": "other-stuff-modules",
+  "version": "1.0.0",
+  "description": "Centralized Node Modules Store for Menu System",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "lucide": "^0.395.0",
+    "lucide-react": "^0.395.0",
+    "mysql2": "^3.10.0"
+  }
+}
