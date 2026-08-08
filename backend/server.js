@@ -1,7 +1,3 @@
-const path = require('path');
-// Centralized Node Module Resolution from Other Stuff/node_modules
-module.paths.push(path.join(__dirname, '../Other Stuff/node_modules'));
-
 const express = require('express');
 const cors = require('cors');
 const { testConnection } = require('./config/db');
