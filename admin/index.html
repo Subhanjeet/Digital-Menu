@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Royal Restaurant Admin Dashboard - Edit, add, toggle availability and manage Indian menu items in real-time.">
+  <meta name="theme-color" content="#14356A">
+  <title>ASPORD Admin | Restaurant Menu Management</title>
+  <link rel="stylesheet" href="./styles/admin.css">
+  <!-- Lucide Vector Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Sticky Admin Header -->
+  <header class="admin-header">
+    <div class="header-container admin-header-inner">
+      <div class="admin-brand">
+        <a href="/?from=admin" class="brand-logo" aria-label="ASPORD Customer View">
+          <img src="./images/aspord-logo.png" alt="ASPORD Logo" class="brand-logo-img" />
+          <span class="brand-name">ASPORD</span>
+        </a>
+        <span class="admin-badge"><i data-lucide="shield-check"></i> Admin Portal</span>
+      </div>
+
+      <div class="admin-header-actions">
+        <a href="/?from=admin" class="btn btn-secondary-outline">
+          <i data-lucide="arrow-left"></i> Customer Menu View
+        </a>
+        <button id="add-item-btn" class="btn btn-primary">
+          <i data-lucide="plus-circle"></i> Add New Dish
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Admin Dashboard Container -->
+  <main class="admin-container">
+    
+    <!-- Stat Counter Summary Cards -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon-box navy">
+          <i data-lucide="utensils"></i>
+        </div>
+        <div class="metric-info">
+          <span class="metric-label">Total Dishes</span>
+          <h2 id="total-count" class="metric-value">0</h2>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon-box green">
+          <i data-lucide="check-circle"></i>
+        </div>
+        <div class="metric-info">
+          <span class="metric-label">Active / In Stock</span>
+          <h2 id="active-count" class="metric-value">0</h2>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon-box gold">
+          <i data-lucide="sparkles"></i>
+        </div>
+        <div class="metric-info">
+          <span class="metric-label">Chef Specials</span>
+          <h2 id="specials-count" class="metric-value">0</h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search, Filter & Action Toolbar -->
+    <section class="admin-toolbar">
+      <div class="search-box">
+        <i data-lucide="search" class="toolbar-icon"></i>
+        <input 
+          type="text" 
+          id="admin-search-input" 
+          class="admin-input" 
+          placeholder="Search by dish title or description..." 
+          aria-label="Search menu items"
+        />
+      </div>
+
+      <div class="filter-box">
+        <div class="select-wrapper">
+          <i data-lucide="filter" class="toolbar-icon"></i>
+          <select id="admin-diet-filter" class="admin-select" aria-label="Filter by Dietary Preference">
+            <option value="all">All Dietary Types</option>
+            <option value="veg">Pure Vegetarian (Veg)</option>
+            <option value="non-veg">Non-Vegetarian</option>
+          </select>
+        </div>
+
+        <div class="select-wrapper">
+          <i data-lucide="folder-open" class="toolbar-icon"></i>
+          <select id="admin-category-filter" class="admin-select" aria-label="Filter by Category">
+            <option value="all">All Categories</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Items Data Table -->
+    <section class="admin-table-card">
+      <div class="table-header">
+        <h3>Menu Inventory Items</h3>
+        <span id="items-summary-text" class="summary-text">Showing all items</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Dish Details</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Diet & Prep</th>
+              <th>Status</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body">
+            <!-- Dynamically populated via admin.js -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State Indicator -->
+      <div id="admin-empty-state" class="admin-empty-state hidden">
+        <i data-lucide="soup" class="empty-icon"></i>
+        <h4>No Menu Items Found</h4>
+        <p>Try adjusting your search query or filter settings.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Edit / Create Modal Form -->
+  <div class="modal-overlay" id="item-editor-modal" aria-hidden="true" role="dialog">
+    <div class="modal-container admin-modal-container">
+      <div class="modal-header">
+        <h3 id="modal-form-title">Edit Menu Dish</h3>
+        <button class="modal-close" id="close-editor-modal" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="menu-item-form" class="editor-form">
+        <input type="hidden" id="form-item-id" value="" />
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="form-title">Dish Title <span class="required">*</span></label>
+            <input type="text" id="form-title" class="form-control" required placeholder="e.g. Paneer Butter Masala" />
+          </div>
+
+          <div class="form-group flex-1">
+            <label for="form-price">Price (₹) <span class="required">*</span></label>
+            <input type="number" step="0.01" min="0" id="form-price" class="form-control" required placeholder="290.00" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="form-category">Category <span class="required">*</span></label>
+            <select id="form-category" class="form-control" required>
+              <!-- Options populated dynamically -->
+            </select>
+          </div>
+
+          <div class="form-group flex-1">
+            <label for="form-prep-time">Prep Time</label>
+            <input type="text" id="form-prep-time" class="form-control" placeholder="15 min" />
+          </div>
+
+          <div class="form-group flex-1">
+            <label for="form-calories">Calories (kcal)</label>
+            <input type="number" id="form-calories" class="form-control" placeholder="350" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="form-description">Description</label>
+          <textarea id="form-description" class="form-control" rows="3" placeholder="Enter mouthwatering ingredients & culinary detail..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="form-image">Image URL</label>
+          <div class="image-input-wrapper">
+            <input type="text" id="form-image" class="form-control" placeholder="images/paneer-butter-masala.jpg" />
+            <div class="form-image-preview-container">
+              <img id="form-image-preview" src="./images/default-dish.jpg" alt="Dish Preview" class="form-image-preview" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&auto=format&fit=crop&q=80';" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-flags-grid">
+          <label class="checkbox-label">
+            <input type="checkbox" id="form-veg" />
+            <span>Pure Vegetarian (Veg)</span>
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="form-spicy" />
+            <span>Spicy Dish</span>
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="form-chef-special" />
+            <span>Chef's Special</span>
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="form-available" checked />
+            <span>Available in Stock</span>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="cancel-editor-btn" class="btn btn-secondary-outline">Cancel</button>
+          <button type="submit" id="save-item-btn" class="btn btn-primary">
+            <i data-lucide="save"></i> Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="delete-confirm-modal" aria-hidden="true" role="dialog">
+    <div class="modal-container delete-modal">
+      <div class="delete-modal-content">
+        <i data-lucide="alert-triangle" class="warning-icon"></i>
+        <h3>Confirm Dish Deletion</h3>
+        <p>Are you sure you want to delete <strong id="delete-item-name">this item</strong>? This action cannot be undone.</p>
+        
+        <div class="form-actions center">
+          <button id="cancel-delete-btn" class="btn btn-secondary-outline">Cancel</button>
+          <button id="confirm-delete-btn" class="btn btn-danger">
+            <i data-lucide="trash-2"></i> Delete Item
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Script Modules -->
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>

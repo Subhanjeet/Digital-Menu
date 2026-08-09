@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Explore the authentic menu at Royal Restaurant featuring Old Delhi Butter Chicken, Hyderabadi Biryanis, Tandoori Kebabs, Thalis, Mithai, and Masala Chai.">
   <meta name="theme-color" content="#14356A">
-  <title>Royal Restaurant | Royal Indian Culinary Menu</title>
+  <title>ASPORD | Royal Indian Culinary Menu</title>
   <link rel="stylesheet" href="./styles/main.css">
   <!-- Lucide High Performance SVG Vector Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -15,10 +15,13 @@
   <!-- Sticky Main Header with Glassmorphism -->
   <header class="app-header" id="app-header">
     <div class="header-container">
-      <a href="#" class="brand-logo" id="brand-logo-link" aria-label="Royal Restaurant Home">
-        <i data-lucide="crown" class="brand-crown-icon"></i>
-        <span>Royal Restaurant</span>
+      <a href="/" class="brand-logo" id="brand-logo-link" aria-label="ASPORD Home">
+        <img src="./images/aspord-logo.png" alt="ASPORD Logo" class="brand-logo-img" />
+        <span class="brand-name">ASPORD</span>
         <span class="brand-badge">Indian Menu</span>
+      </a>
+      <a href="/admin/" id="admin-portal-link" class="admin-portal-link" style="display: none;" aria-label="Open Admin Dashboard">
+        <i data-lucide="shield-check"></i> Admin Portal
       </a>
     </div>
   </header>
@@ -55,6 +58,10 @@
           placeholder="Search Paneer, Biryani, Butter Chicken, Chai..." 
           aria-label="Search Indian dishes, ingredients, or tags"
         />
+        <button type="button" id="search-clear-btn" class="search-clear-btn hidden" aria-label="Clear search">
+          <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+        </button>
+        <span id="search-shortcut-badge" class="search-shortcut">Ctrl K</span>
       </div>
 
       <!-- 10X Luxury Glassmorphic Category Navigation Wrapper -->

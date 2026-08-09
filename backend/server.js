@@ -17,6 +17,14 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+const path = require('path');
+
+// Serve Standalone Admin Portal
+app.use('/admin', express.static(path.join(__dirname, '../admin')));
+
+// Serve Customer Frontend App
+app.use(express.static(path.join(__dirname, '../frontend')));
+
 // API Route Registration
 app.use('/api', menuRoutes);
 
@@ -33,10 +41,12 @@ app.get('/api/status', async (req, res) => {
   });
 });
 
-// Fallback for unknown routes
-app.use('*', (req, res) => {
-  res.status(404).json({ data: null, error: 'Endpoint not found.' });
+
+// Fallback for unknown API routes
+app.use('/api/*', (req, res) => {
+  res.status(404).json({ data: null, error: 'API Endpoint not found.' });
 });
+
 
 // Start Express Server
 app.listen(PORT, async () => {

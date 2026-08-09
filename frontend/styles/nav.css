@@ -46,6 +46,47 @@
   height: 18px;
 }
 
+.search-clear-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-micro);
+}
+
+.search-clear-btn:hover {
+  color: var(--color-danger);
+  background: rgba(192, 57, 43, 0.1);
+}
+
+.search-clear-btn.hidden {
+  display: none !important;
+}
+
+.search-shortcut {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  background: rgba(11, 27, 54, 0.06);
+  border: 1px solid var(--color-border);
+  padding: 2px 6px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
 /* Floating Category Deck Wrapper */
 .category-nav-wrapper {
   max-width: 1200px;

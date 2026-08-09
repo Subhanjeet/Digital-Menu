@@ -1,4 +1,4 @@
-import { fetchCategoriesSync, fetchMenuItemsSync } from './api.js';
+import { fetchCategoriesSync, fetchMenuItemsSync, fetchMenuItems, backgroundSync } from './api.js';
 import { openModal, closeModal } from './modal.js';
 import { 
   renderCategoryTabs, 
@@ -13,6 +13,7 @@ const menuGrid = document.getElementById('menu-grid');
 const searchInput = document.getElementById('search-input');
 const itemModal = document.getElementById('item-modal');
 const closeModalBtn = document.getElementById('close-modal-btn');
+const adminPortalLink = document.getElementById('admin-portal-link');
 
 let dietFilter = 'all';
 let activeCategory = 'all';
@@ -20,17 +21,49 @@ let currentSearch = '';
 let searchDebounceTimer = null;
 let allItemsCache = [];
 
-function initApp() {
+async function initApp() {
+  checkAdminAccessVisibility();
   const categories = fetchCategoriesSync();
   renderCategoryTabs(categoryNav, categories, activeCategory, dietFilter);
-  loadMenuItems();
+  await loadMenuItemsLive();
   setupEventListeners();
+  setupRealtimeIntertabSync();
 }
 
-function loadMenuItems() {
-  const items = fetchMenuItemsSync(activeCategory, currentSearch, dietFilter);
+function checkAdminAccessVisibility() {
+  if (!adminPortalLink) return;
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const isFromAdmin = urlParams.get('from') === 'admin';
+  const hasAdminSession = sessionStorage.getItem('royal_admin_session') === 'true';
+
+  if (isFromAdmin || hasAdminSession) {
+    if (isFromAdmin) {
+      sessionStorage.setItem('royal_admin_session', 'true');
+    }
+    adminPortalLink.style.display = 'inline-flex';
+    adminPortalLink.innerHTML = `<i data-lucide="shield-check"></i> <span>Back to Admin</span>`;
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  } else {
+    adminPortalLink.style.display = 'none';
+  }
+}
+
+let lastRenderedFingerprint = '';
+
+async function loadMenuItemsLive(force = false) {
+  await backgroundSync();
+  const items = await fetchMenuItems(activeCategory, currentSearch, dietFilter);
   const categories = fetchCategoriesSync();
   allItemsCache = items;
+
+  const currentFingerprint = `${activeCategory}_${currentSearch}_${dietFilter}_${JSON.stringify(items)}`;
+  if (!force && currentFingerprint === lastRenderedFingerprint) {
+    return;
+  }
+  lastRenderedFingerprint = currentFingerprint;
 
   renderCategoryBanner(categoryHeaderBanner, categories, items.length, activeCategory, dietFilter);
   renderCategoryTabs(categoryNav, categories, activeCategory, dietFilter);
@@ -41,6 +74,23 @@ function loadMenuItems() {
   }
 
   renderMenuGrid(menuGrid, items);
+}
+
+function setupRealtimeIntertabSync() {
+  try {
+    const bc = new BroadcastChannel('royal_menu_channel');
+    bc.onmessage = async (event) => {
+      if (event.data && event.data.type === 'MENU_UPDATED') {
+        await loadMenuItemsLive(true);
+      }
+    };
+  } catch (e) {}
+
+  window.addEventListener('storage', async (e) => {
+    if (e.key === 'royal_menu_last_updated') {
+      await loadMenuItemsLive(true);
+    }
+  });
 }
 
 function setupEventListeners() {
@@ -61,33 +111,78 @@ function setupEventListeners() {
       activeCategory = (activeCategory === slug) ? 'all' : slug;
     }
 
-    loadMenuItems();
+    loadMenuItemsLive();
   });
 
+  const searchClearBtn = document.getElementById('search-clear-btn');
+  const searchShortcutBadge = document.getElementById('search-shortcut-badge');
+
+  function updateSearchUIState() {
+    const val = searchInput.value;
+    if (searchClearBtn) {
+      if (val.length > 0) {
+        searchClearBtn.classList.remove('hidden');
+        if (searchShortcutBadge) searchShortcutBadge.style.display = 'none';
+      } else {
+        searchClearBtn.classList.add('hidden');
+        if (searchShortcutBadge) searchShortcutBadge.style.display = 'block';
+      }
+    }
+  }
+
   searchInput.addEventListener('input', (e) => {
+    updateSearchUIState();
     clearTimeout(searchDebounceTimer);
     searchDebounceTimer = setTimeout(() => {
       currentSearch = e.target.value;
-      loadMenuItems();
+      loadMenuItemsLive();
     }, 15);
   });
+
+  if (searchClearBtn) {
+    searchClearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      currentSearch = '';
+      updateSearchUIState();
+      searchInput.focus();
+      loadMenuItemsLive();
+    });
+  }
 
   menuGrid.addEventListener('click', (e) => {
     const detailBtn = e.target.closest('.btn-details');
     if (!detailBtn) return;
-    const itemId = parseInt(detailBtn.dataset.id, 10);
-    const item = allItemsCache.find(i => i.id === itemId);
-    openModal(item);
+    const itemId = detailBtn.dataset.id;
+    const item = allItemsCache.find(i => i.id == itemId);
+    if (item) openModal(item);
   });
 
-  closeModalBtn.addEventListener('click', closeModal);
-  itemModal.addEventListener('click', (e) => {
-    if (e.target === itemModal) closeModal();
-  });
+  if (closeModalBtn) {
+    closeModalBtn.addEventListener('click', closeModal);
+  }
+
+  if (itemModal) {
+    itemModal.addEventListener('click', (e) => {
+      if (e.target === itemModal) closeModal();
+    });
+  }
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && itemModal.classList.contains('active')) {
-      closeModal();
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      searchInput.focus();
+    } else if (e.key === '/' && document.activeElement !== searchInput && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      searchInput.focus();
+    } else if (e.key === 'Escape') {
+      if (itemModal && itemModal.classList.contains('active')) {
+        closeModal();
+      } else if (document.activeElement === searchInput && searchInput.value.length > 0) {
+        searchInput.value = '';
+        currentSearch = '';
+        updateSearchUIState();
+        loadMenuItemsLive();
+      }
     }
   });
 }

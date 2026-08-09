@@ -2,7 +2,7 @@
  * UI Renderer Helper Modules for Category Banner, Category Tabs & Menu Cards Grid
  */
 
-import { FALLBACK_ITEMS } from './fallbackData.js';
+import { fetchMenuItemsSync } from './api.js';
 
 export function refreshLucideIcons() {
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -11,7 +11,8 @@ export function refreshLucideIcons() {
 }
 
 export function renderCategoryTabs(categoryNav, categories, activeCategory, dietFilter) {
-  const totalCount = FALLBACK_ITEMS.length;
+  const liveItems = fetchMenuItemsSync('all', '', 'all');
+  const totalCount = liveItems.length;
   const isAllActive = (dietFilter === 'all' && activeCategory === 'all');
 
   categoryNav.innerHTML = [
@@ -20,20 +21,9 @@ export function renderCategoryTabs(categoryNav, categories, activeCategory, diet
       <span>All</span>
       <span class="tab-count-pill">${totalCount}</span>
      </button>`,
-    ...categories.map(cat => {
-      let catCount = 0;
-      let isActive = false;
-
-      if (cat.slug === 'veg') {
-        catCount = FALLBACK_ITEMS.filter(i => i.is_vegetarian === 1).length;
-        isActive = (dietFilter === 'veg');
-      } else if (cat.slug === 'non-veg') {
-        catCount = FALLBACK_ITEMS.filter(i => i.is_vegetarian === 0).length;
-        isActive = (dietFilter === 'non-veg');
-      } else {
-        catCount = FALLBACK_ITEMS.filter(i => i.category_slug === cat.slug).length;
-        isActive = (activeCategory === cat.slug);
-      }
+    ...categories.filter(c => c.slug !== 'veg' && c.slug !== 'non-veg').map(cat => {
+      const catCount = liveItems.filter(i => i.category_slug === cat.slug || i.category_id == cat.id).length;
+      const isActive = (activeCategory === cat.slug);
 
       return `
         <button class="category-tab ${isActive ? 'active' : ''}" data-slug="${cat.slug}">
@@ -52,7 +42,7 @@ export function renderCategoryBanner(categoryHeaderBanner, categories, count, ac
   if (!categoryHeaderBanner) return;
 
   let titleText = 'Royal Menu';
-  let descText = 'Explore our complete collection of 50 authentic Indian royal delicacies.';
+  let descText = 'Explore our complete collection of authentic Indian royal delicacies.';
   let iconSlug = 'layout-grid';
 
   if (dietFilter !== 'all' || activeCategory !== 'all') {
@@ -85,23 +75,28 @@ export function renderCategoryBanner(categoryHeaderBanner, categories, count, ac
 }
 
 export function renderMenuGrid(menuGrid, items) {
+  if (items.length === 0) {
+    renderEmptyState(menuGrid);
+    return;
+  }
+
   menuGrid.innerHTML = items.map(item => `
     <article class="menu-card animate-fade-in">
       <div class="card-image-wrapper">
-        <img src="${item.image_url}" alt="${item.title}" class="card-image" loading="lazy" decoding="async" />
+        <img src="${item.image_url}" alt="${item.title}" class="card-image" loading="lazy" decoding="async" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&auto=format&fit=crop&q=80'" />
         ${item.is_chef_special ? `<span class="card-badge"><i data-lucide="award"></i> Chef's Choice</span>` : ''}
       </div>
       <div class="card-header">
         <h3 class="card-title">${item.title}</h3>
-        <span class="card-price">${item.currency}${parseFloat(item.price).toFixed(2)}</span>
+        <span class="card-price">${item.currency || '₹'}${parseFloat(item.price).toFixed(2)}</span>
       </div>
-      <p class="card-description">${item.description}</p>
+      <p class="card-description">${item.description || ''}</p>
       <div class="card-footer">
         <div class="card-meta">
-          ${item.is_vegetarian 
-            ? `<span class="tag-pill veg" title="Vegetarian"><img src="./icons/veg.svg" alt="Veg" width="20" height="20" /> <span>Veg</span></span>` 
-            : `<span class="tag-pill nonveg" title="Non-Vegetarian"><img src="./icons/non-veg.svg" alt="Non Veg" width="20" height="20" /> <span>Non-Veg</span></span>`}
-          <span class="rating-span"><i data-lucide="star" class="icon-star"></i> ${item.rating}</span>
+          ${(item.is_vegetarian === 1 || item.is_vegetarian === true)
+            ? `<span class="tag-pill veg" title="Vegetarian"><i data-lucide="leaf" style="width: 14px; height: 14px;"></i> <span>Veg</span></span>` 
+            : `<span class="tag-pill nonveg" title="Non-Vegetarian"><i data-lucide="flame" style="width: 14px; height: 14px;"></i> <span>Non-Veg</span></span>`}
+          <span class="rating-span"><i data-lucide="star" class="icon-star"></i> ${item.rating || '4.8'}</span>
         </div>
         <button class="btn-details" data-id="${item.id}" aria-label="View details for ${item.title}">
           <span>View</span> <i data-lucide="chevron-right"></i>
