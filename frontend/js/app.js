@@ -35,19 +35,27 @@ function checkAdminAccessVisibility() {
 
   const urlParams = new URLSearchParams(window.location.search);
   const isFromAdmin = urlParams.get('from') === 'admin';
-  const hasAdminSession = sessionStorage.getItem('royal_admin_session') === 'true';
 
-  if (isFromAdmin || hasAdminSession) {
-    if (isFromAdmin) {
-      sessionStorage.setItem('royal_admin_session', 'true');
-    }
-    adminPortalLink.style.display = 'inline-flex';
-    adminPortalLink.innerHTML = `<i data-lucide="shield-check"></i> <span>Back to Admin</span>`;
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
-  } else {
-    adminPortalLink.style.display = 'none';
+  if (isFromAdmin) {
+    sessionStorage.setItem('royal_admin_session', 'true');
+  }
+
+  let targetUrl = '/admin/?from=frontend';
+  if (window.location.protocol === 'file:') {
+    targetUrl = '../admin/index.html?from=frontend';
+  } else if (window.location.pathname.includes('/frontend/')) {
+    targetUrl = window.location.pathname.replace(/\/frontend\/.*/, '/admin/index.html?from=frontend');
+  }
+
+  adminPortalLink.href = targetUrl;
+  adminPortalLink.style.display = 'inline-flex';
+
+  const hasAdminSession = sessionStorage.getItem('royal_admin_session') === 'true';
+  const labelText = (isFromAdmin || hasAdminSession) ? 'Back to Admin' : 'Admin Portal';
+  adminPortalLink.innerHTML = `<i data-lucide="shield-check"></i> <span>${labelText}</span>`;
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
   }
 }
 

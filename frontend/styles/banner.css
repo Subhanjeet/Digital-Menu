@@ -50,3 +50,29 @@
   font-size: var(--font-size-sm);
   color: var(--color-neutral-muted);
 }
+
+/* Responsive Category Banner Queries */
+@media (max-width: 768px) {
+  .category-header-banner {
+    padding: 0 10px;
+  }
+
+  .category-banner-card {
+    padding: 12px 14px;
+  }
+
+  .category-banner-title {
+    font-size: 1.15rem;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .cat-count-badge {
+    padding: 2px 8px;
+    font-size: 0.7rem;
+  }
+
+  .category-banner-desc {
+    font-size: 0.8rem;
+  }
+}

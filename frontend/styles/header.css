@@ -84,3 +84,43 @@
   box-shadow: var(--shadow-gold);
 }
 
+/* Responsive Header Queries */
+@media (max-width: 768px) {
+  .header-container {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .brand-logo {
+    min-width: 0;
+    flex-shrink: 1;
+    overflow: hidden;
+  }
+
+  .brand-logo-img {
+    height: 36px;
+    width: 36px;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .brand-badge {
+    display: none !important;
+  }
+
+  .admin-portal-link {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    min-height: 40px;
+  }
+}
+
+

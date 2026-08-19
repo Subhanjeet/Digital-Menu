@@ -393,9 +393,30 @@ function setupEventListeners() {
   });
 }
 
+// Customer View Link Resolver
+function setupCustomerViewLinks() {
+  const brandLogoLink = document.getElementById('admin-brand-logo-link');
+  const customerViewBtn = document.getElementById('customer-view-btn');
+
+  let targetUrl = '/?from=admin';
+  if (window.location.protocol === 'file:') {
+    targetUrl = '../frontend/index.html?from=admin';
+  } else if (window.location.pathname.includes('/admin/')) {
+    if (window.location.pathname.endsWith('.html')) {
+      targetUrl = window.location.pathname.replace(/\/admin\/index\.html.*/, '/frontend/index.html?from=admin');
+    } else {
+      targetUrl = '/?from=admin';
+    }
+  }
+
+  if (brandLogoLink) brandLogoLink.href = targetUrl;
+  if (customerViewBtn) customerViewBtn.href = targetUrl;
+}
+
 // Run Application
 document.addEventListener('DOMContentLoaded', () => {
   try { sessionStorage.setItem('royal_admin_session', 'true'); } catch(e) {}
+  setupCustomerViewLinks();
   setupEventListeners();
   initDashboard();
 });

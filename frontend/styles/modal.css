@@ -148,3 +148,30 @@
   0% { transform: scale(1); }
   100% { transform: scale(1.25); }
 }
+
+/* Responsive Modal Queries */
+@media (max-width: 640px) {
+  .modal-overlay {
+    padding: 10px;
+    align-items: flex-end;
+  }
+
+  .modal-container {
+    padding: 14px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .modal-video-wrapper {
+    height: 180px;
+  }
+
+  .modal-close {
+    width: 44px;
+    height: 44px;
+    top: 10px;
+    right: 10px;
+  }
+}

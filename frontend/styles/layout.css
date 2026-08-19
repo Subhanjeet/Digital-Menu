@@ -31,3 +31,24 @@
   color: var(--color-accent);
   font-weight: 600;
 }
+
+/* Responsive Layout Breakpoints */
+@media (max-width: 600px) {
+  .menu-section {
+    padding: 12px 8px;
+  }
+  .menu-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .app-footer {
+    padding: var(--space-md) 12px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .menu-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}

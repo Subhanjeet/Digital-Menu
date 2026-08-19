@@ -8,10 +8,28 @@ const API_BASE_URL = (typeof window !== 'undefined' && window.location.origin &&
   ? `${window.location.origin}/api`
   : 'http://localhost:5000/api';
 
+function getInitialLocalItems() {
+  try {
+    const saved = localStorage.getItem('royal_menu_custom_items');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (e) {}
+  return FALLBACK_ITEMS;
+}
+
 let liveCategoriesCache = FALLBACK_CATEGORIES;
-let liveItemsCache = FALLBACK_ITEMS;
+let liveItemsCache = getInitialLocalItems();
+
+function saveLocalCache() {
+  try {
+    localStorage.setItem('royal_menu_custom_items', JSON.stringify(liveItemsCache));
+  } catch (e) {}
+}
 
 function notifyMenuUpdated() {
+  saveLocalCache();
   try {
     const bc = new BroadcastChannel('royal_menu_channel');
     bc.postMessage({ type: 'MENU_UPDATED', timestamp: Date.now() });
@@ -39,7 +57,10 @@ async function backgroundSync() {
     }
     if (itemRes.ok) {
       const itemJson = await itemRes.json();
-      if (itemJson.data) liveItemsCache = itemJson.data;
+      if (itemJson.data) {
+        liveItemsCache = itemJson.data;
+        saveLocalCache();
+      }
     }
   } catch (err) {
     // Keep local cache active
