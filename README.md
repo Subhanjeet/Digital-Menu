@@ -1,177 +1,196 @@
-# 🍽️ Interactive Static & Dynamic Menu System
+<div align="center">
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://menu-seven-gold.vercel.app/)
+# 🍽️ Digital Menu System
 
-> 🌐 **Live Web Application**: [https://menu-seven-gold.vercel.app/](https://menu-seven-gold.vercel.app/)
+### an interactive, animated restaurant menu — HTML5, JS, Node/Express & MySQL
 
-A modern, responsive, and animated Menu System built with **HTML5, Vanilla CSS3, JavaScript (ES6 Modules)**, **Node.js/Express**, and **MySQL Database**.
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 
-Designed with a clean **Navy & Orange theme** (`#14356A` primary deep navy and `#FF6600` vibrant accent orange), this application features real-time search, 9 category filters, 50 Indian menu items with high-resolution food imagery, responsive grid design, micro-animations, detail modals, and a dual-folder architecture (`frontend/` and `backend/`).
+**[🌐 Menu](https://subhanjeet-digital-menu.vercel.app/)**
+**[🌐 Admin](subhanjeet-admin-digital-menu.vercel.app)**
 
----
 
-## 🎨 Theme & Color Palette
 
-The visual design is directly inspired by the specified brand color `#14356A` and harmonious palette:
-
-| Color Role | Hex Code | Visual Application |
-| :--- | :--- | :--- |
-| **Primary Theme** | `#14356A` | Sticky Header, Hero Banner, Main Brand Buttons |
-| **Primary Dark** | `#0D2348` | Gradient accents, Footer, Backdrop overlays |
-| **Vibrant Accent** | `#FF6600` | Chef Special Badges, Active States, Hover Highlights |
-| **Slate Blue** | `#3B719F` | Sub-headers, Tag backgrounds, Secondary links |
-| **Cool Neutral Gray**| `#E2E8F0` / `#64748B` | Borders, Card dividers, Muted text |
-| **Background Surface**| `#F8FAFC` / `#FFFFFF` | Main page canvas & white card surfaces |
+</div>
 
 ---
 
-## 📁 Optimized Project Structure
+## 📚 Table of Contents
 
-The codebase is cleanly organized into `frontend/` and `backend/` directories:
+- [About](#-about)
+- [Features](#-features)
+- [Theme & Colors](#-theme--colors)
+- [Tech Stack](#-tech-stack)
+- [Getting Started](#-getting-started)
+- [Database Setup](#️-database-setup-mysql)
+- [Project Structure](#-project-structure)
+- [API Endpoints](#-api-endpoints)
+- [Roadmap](#-roadmap)
+- [License](#-license)
 
-```text
-Menu-System/
-├── backend/                  # Node.js & Express API Backend
-│   ├── config/
-│   │   └── db.js             # MySQL connection pool & status handler
-│   ├── data/
-│   │   └── fallbackData.js   # 50 fallback Indian dishes dataset
-│   ├── database/
-│   │   └── schema.sql        # MySQL database schema DDL & seed data (50 items)
-│   ├── routes/
-│   │   └── menu.js           # REST API endpoints (/api/categories, /api/menu)
-│   ├── .env.example          # Environment variables template
-│   ├── package.json          # Node dependencies (Express, MySQL2, CORS, Dotenv)
-│   └── server.js             # Express server entry point
-│
-├── frontend/                 # Client-side UI Web Application
-│   ├── icons/                # SVG category icons (veg, non-veg, etc.)
-│   ├── images/               # 50 high-resolution food images for all dishes
-│   ├── index.html            # Main semantic HTML5 structure & layout
-│   ├── styles/               # Modular CSS Design System
-│   │   ├── variables.css     # CSS Custom Properties, theme colors, 8px grid
-│   │   ├── layout.css        # Sticky Header, Hero banner, Search, Nav tabs
-│   │   ├── cards.css         # Menu cards & grid styling
-│   │   ├── modal.css         # Item detail modal styling
-│   │   ├── components.css    # Badges, Spinners & Animations
-│   │   └── main.css          # Main stylesheet entry point
-│   └── js/                   # Modular JavaScript Logic
-│       ├── api.js            # API client fetcher with automatic fallback
-│       ├── fallbackData.js   # Client-side fallback dataset (50 items)
-│       ├── renderers.js      # Category & Card DOM renderers
-│       ├── modal.js          # Interactive detail modal controller
-│       └── app.js            # UI controller, filtering & search logic
-│
-├── package.json              # Root script runner (start, dev, frontend, backend)
-└── README.md                 # Comprehensive project documentation
-```
+---
+
+## 🔍 About
+
+**Digital Menu System** is a modern, responsive restaurant menu app featuring 50 Indian dishes across 9 categories, real-time search, detail modals, and a clean navy & orange design system. Built with a decoupled `frontend/` + `backend/` architecture — a static-friendly frontend that gracefully falls back to local data if the MySQL-backed API is offline.
 
 ---
 
 ## ✨ Features
 
-1. **50 Famous Indian Dishes**: Comprehensive dataset spanning 9 authentic categories (Pure Veg, Non-Veg, Starters, Tandoor Grills, Curries, Biryani & Rice, Breads & Thalis, Desserts, Drinks & Chai).
-2. **Local High-Resolution Food Imagery**: 50 curated, verified dish photos stored locally in `frontend/images/`.
-3. **Responsive Card Grid Layout**: Fluid multi-column layout using CSS Grid adapted for desktop, tablet, and mobile devices.
-4. **Dynamic Category Navigation**: Instant filtering across all 9 categories with active indicators.
-5. **Real-time Debounced Search**: Live search across dish titles, descriptions, and dietary attributes.
-6. **Detail Modal Popup**: Clickable cards open a rich modal view displaying prep time, calorie count, ratings, chef specials, and pricing.
-7. **Smooth UI Micro-Animations**: CSS keyframe entry animations, hover elevation, and smooth modal transitions.
-8. **Graceful Fallback Mode**: If MySQL server is offline during initial frontend testing, the system seamlessly serves pre-loaded dataset.
+| Feature | Description |
+|---|---|
+| 🍛 50 Dishes, 9 Categories | Pure Veg, Non-Veg, Starters, Tandoor, Curries, Biryani & Rice, Breads & Thalis, Desserts, Drinks & Chai |
+| 🖼️ High-Res Imagery | 50 curated food photos stored locally in `frontend/images/` |
+| 📱 Responsive Grid | fluid CSS Grid layout, adapts across desktop / tablet / mobile |
+| 🔎 Real-time Search | debounced search across titles, descriptions, dietary tags |
+| 🗂️ Category Filters | instant filtering with active-state indicators |
+| 🪟 Detail Modals | click a card for prep time, calories, ratings, chef specials, pricing |
+| ✨ Micro-Animations | CSS keyframe entrances, hover elevation, smooth modal transitions |
+| 🛟 Graceful Fallback | serves local dataset automatically if MySQL is offline |
+
+---
+
+## 🎨 Theme & Colors
+
+| Role | Hex | Used For |
+|---|---|---|
+| Primary Navy | `#14356A` | header, hero banner, main buttons |
+| Primary Dark | `#0D2348` | gradients, footer, overlays |
+| Accent Orange | `#FF6600` | chef special badges, active states, hovers |
+| Slate Blue | `#3B719F` | sub-headers, tags, secondary links |
+| Cool Gray | `#E2E8F0` / `#64748B` | borders, dividers, muted text |
+| Surface | `#F8FAFC` / `#FFFFFF` | page canvas, card surfaces |
+
+---
+
+## 🛠 Tech Stack
+
+- **Frontend:** HTML5, Vanilla CSS3, JavaScript (ES6 Modules)
+- **Backend:** Node.js, Express
+- **Database:** MySQL
+- **Hosting:** Vercel
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js installed
+- MySQL Server 8.0+ (optional — app falls back to local data without it)
+
+### Clone
+```bash
+git clone https://github.com/Subhanjeet/Digital-Menu.git
+cd Digital-Menu
+```
+
+### Run (root scripts)
+```bash
+npm run frontend   # http://localhost:3000
+npm run backend    # http://localhost:5000
+```
+
+### Manual setup
+
+**Backend**
+```bash
+cd backend
+npm install
+cp .env.example .env
+# update .env with your MySQL credentials
+npm run dev
+```
+
+**Frontend**
+```bash
+npx serve frontend
+# or just open frontend/index.html in your browser
+```
 
 ---
 
 ## 🗄️ Database Setup (MySQL)
 
-### Step 1: Install & Start MySQL
-Ensure MySQL Server (8.0+) is installed and running on your local machine (default port `3306`).
+1. install & start MySQL (default port `3306`)
+2. import the schema:
 
-### Step 2: Import Database Schema
-Run the provided DDL script to create the `menu_db` database, tables, and insert sample data:
-
-**Option A: Using MySQL Command Line**
 ```bash
 mysql -u root -p < backend/database/schema.sql
 ```
 
-**Option B: Using MySQL Workbench / phpMyAdmin**
-1. Open MySQL Workbench / phpMyAdmin.
-2. Open `backend/database/schema.sql`.
-3. Execute the script to generate `menu_db`, `categories`, and `menu_items`.
+or open `backend/database/schema.sql` in MySQL Workbench / phpMyAdmin and execute it — this creates `menu_db` with `categories` and `menu_items` tables, seeded with all 50 dishes.
 
 ---
 
-## 🚀 Running the Project
+## 📁 Project Structure
 
-### Root Level Scripts (Recommended)
-
-From the root `Menu-System` directory:
-
-```bash
-# Run Frontend (http://localhost:3000)
-npm run frontend
-
-# Run Backend (http://localhost:5000)
-npm run backend
+```
+Digital-Menu/
+├── backend/
+│   ├── config/db.js           # MySQL connection pool
+│   ├── data/fallbackData.js   # 50-dish fallback dataset
+│   ├── database/schema.sql    # DDL + seed data
+│   ├── routes/menu.js         # REST API endpoints
+│   ├── .env.example
+│   └── server.js
+│
+├── frontend/
+│   ├── icons/                 # category SVG icons
+│   ├── images/                # 50 food images
+│   ├── index.html
+│   ├── styles/
+│   │   ├── variables.css      # theme tokens, 8px grid
+│   │   ├── layout.css         # header, hero, search, nav
+│   │   ├── cards.css
+│   │   ├── modal.css
+│   │   ├── components.css
+│   │   └── main.css
+│   └── js/
+│       ├── api.js             # fetcher with fallback
+│       ├── fallbackData.js
+│       ├── renderers.js
+│       ├── modal.js
+│       └── app.js
+│
+├── package.json                # root script runner
+└── README.md
 ```
 
 ---
 
-### Manual Setup
-
-#### 1. Backend Server Setup
-Navigate to the `backend/` directory:
-
-```bash
-cd backend
-npm install
-```
-
-Create `.env` file from template:
-```bash
-cp .env.example .env
-```
-Update `.env` with your local MySQL credentials:
-```env
-PORT=5000
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=your_mysql_password
-DB_NAME=menu_db
-```
-
-Start the Express API backend:
-```bash
-npm run dev
-# or: npm start
-```
-The API server will listen on `http://localhost:5000`.
-
-### 2. Frontend Launch
-You can serve the `frontend/` directory using any static file server (or VS Code Live Server extension):
-
-```bash
-# Example using npx serve or python http.server
-npx serve frontend
-```
-Or simply open `frontend/index.html` directly in your web browser.
-
----
-
-## 📡 API Endpoints Documentation
+## 📡 API Endpoints
 
 | Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/status` | Health check endpoint returning API and MySQL connection status |
-| `GET` | `/api/categories` | Retrieve all active menu categories |
-| `GET` | `/api/menu` | Retrieve menu items. Accepts `?category=slug` and `?search=query` |
-| `GET` | `/api/menu/:id` | Retrieve single item details by ID |
+|---|---|---|
+| `GET` | `/api/status` | health check — API + MySQL connection status |
+| `GET` | `/api/categories` | all active menu categories |
+| `GET` | `/api/menu` | menu items, supports `?category=slug` and `?search=query` |
+| `GET` | `/api/menu/:id` | single item by ID |
 
 ---
 
-## 💡 Code Readability & Maintainability
+## 🗺 Roadmap
 
-- **Modular CSS**: Separated into design tokens (`variables.css`), responsive scaffolding (`layout.css`), and UI components (`components.css`).
-- **ES6 JavaScript Modules**: Decoupled API data-fetching layer (`api.js`) from DOM manipulation and event handlers (`app.js`).
-- **Safe Input & Error Handling**: Strict parameter checks, parameterization against SQL injection, and zero exposed stack traces.
+- [ ] admin panel for managing dishes (folder scaffolded, not built yet)
+- [ ] cart + ordering flow
+- [ ] user reviews and ratings
+- [ ] multi-language menu support
+- [ ] dark mode toggle
+
+---
+
+## 📄 License
+
+MIT — free to use, modify, and share.
+
+<div align="center">
+
+made with 🍛 + navy & orange
+
+</div>
