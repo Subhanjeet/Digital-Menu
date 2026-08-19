@@ -12,7 +12,7 @@
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 
 **[🌐 Menu](https://subhanjeet-digital-menu.vercel.app/)**
-**[🌐 Admin](subhanjeet-admin-digital-menu.vercel.app)**
+**[🌐 Admin](https://subhanjeet-admin-digital-menu.vercel.app)**
 
 
 
