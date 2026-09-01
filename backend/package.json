@@ -6,7 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch-path=routes --watch-path=config --watch-path=server.js server.js"
+    "dev": "node --watch server.js"
   },
   "keywords": [
     "menu",

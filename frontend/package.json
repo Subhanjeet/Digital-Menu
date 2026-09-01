@@ -4,8 +4,8 @@
   "description": "Frontend UI for Interactive Menu System",
   "main": "index.html",
   "scripts": {
-    "start": "npx serve -c 0 -l 3000 .",
-    "dev": "npx serve -c 0 -l 3000 ."
+    "start": "npx serve -l 3000 .",
+    "dev": "npx serve -l 3000 ."
   },
   "keywords": [
     "frontend",
@@ -17,6 +17,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "lucide": "^0.550.0"
+    "lucide": "^1.28.0",
+    "lucide-react": "^1.28.0"
   }
 }

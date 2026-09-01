@@ -6,8 +6,7 @@
     "start": "npm run start --prefix backend",
     "dev": "npm run dev --prefix backend",
     "backend": "npm run dev --prefix backend",
-    "frontend": "npm run dev --prefix frontend",
-    "admin": "npm run admin --prefix admin"
+    "frontend": "npm run dev --prefix frontend"
   },
   "keywords": [
     "menu-system",

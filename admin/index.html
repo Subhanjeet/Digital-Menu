@@ -6,7 +6,7 @@
   <meta name="description" content="Royal Restaurant Admin Dashboard - Edit, add, toggle availability and manage Indian menu items in real-time.">
   <meta name="theme-color" content="#14356A">
   <title>ASPORD Admin | Restaurant Menu Management</title>
-  <link rel="stylesheet" href="./styles/admin.css?v=1.0.2">
+  <link rel="stylesheet" href="./styles/admin.css">
   <!-- Lucide Vector Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -16,7 +16,7 @@
   <header class="admin-header">
     <div class="header-container admin-header-inner">
       <div class="admin-brand">
-        <a href="http://localhost:3000/?from=admin" id="admin-brand-logo-link" class="brand-logo" aria-label="ASPORD Customer View">
+        <a href="/?from=admin" id="admin-brand-logo-link" class="brand-logo" aria-label="ASPORD Customer View">
           <img src="./images/aspord-logo.png" alt="ASPORD Logo" class="brand-logo-img" />
           <span class="brand-name">ASPORD</span>
         </a>
@@ -24,7 +24,7 @@
       </div>
 
       <div class="admin-header-actions">
-        <a href="http://localhost:3000/?from=admin" id="customer-view-btn" class="btn btn-secondary-outline">
+        <a href="/?from=admin" id="customer-view-btn" class="btn btn-secondary-outline">
           <i data-lucide="arrow-left"></i> Customer Menu View
         </a>
         <button id="add-item-btn" class="btn btn-primary">
@@ -187,25 +187,9 @@
         </div>
 
         <div class="form-group">
-          <label>Dish Image</label>
-          <div class="image-source-tabs" role="tablist">
-            <button type="button" id="img-source-url-btn" class="img-tab-btn active" data-source="url">
-              <i data-lucide="link"></i> Image URL
-            </button>
-            <button type="button" id="img-source-file-btn" class="img-tab-btn" data-source="file">
-              <i data-lucide="upload-cloud"></i> Upload Local File
-            </button>
-          </div>
-
+          <label for="form-image">Image URL</label>
           <div class="image-input-wrapper">
-            <div id="image-url-group" class="image-input-subgroup">
-              <input type="text" id="form-image" class="form-control" placeholder="images/paneer-butter-masala.jpg or https://..." />
-            </div>
-
-            <div id="image-file-group" class="image-input-subgroup hidden">
-              <input type="file" id="form-image-file" class="form-control-file" accept="image/*" />
-            </div>
-
+            <input type="text" id="form-image" class="form-control" placeholder="images/paneer-butter-masala.jpg" />
             <div class="form-image-preview-container">
               <img id="form-image-preview" src="./images/default-dish.jpg" alt="Dish Preview" class="form-image-preview" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&auto=format&fit=crop&q=80';" />
             </div>
@@ -266,6 +250,6 @@
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- Script Modules -->
-  <script type="module" src="./js/adminDashboard.js?v=1.0.10"></script>
+  <script type="module" src="./js/admin.js"></script>
 </body>
 </html>

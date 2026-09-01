@@ -1,8 +1,3 @@
-/**
- * Database Connection & Connection Pool Setup
- * Handles MySQL database connection pooling and connection health checks.
- */
-
 const mysql = require('mysql2/promise');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
@@ -27,9 +22,7 @@ function getPool() {
   return pool;
 }
 
-/**
- * Verify Database Connection Status
- */
+// Verification connection check
 async function testConnection() {
   try {
     const connection = await getPool().getConnection();
@@ -42,8 +35,5 @@ async function testConnection() {
 
 module.exports = {
   getPool,
-  get pool() {
-    return getPool();
-  },
   testConnection
 };

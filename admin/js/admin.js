@@ -1,6 +1,5 @@
 /**
- * Admin Dashboard Controller
- * Handles table rendering, metrics calculation, live filtering, and modal editor interactions.
+ * Admin Panel Controller & Event Handlers
  */
 
 import { 
@@ -9,9 +8,8 @@ import {
   createMenuItem, 
   updateMenuItem, 
   deleteMenuItem, 
-  toggleItemAvailability,
-  backgroundSync 
-} from './adminApiClient.js';
+  toggleItemAvailability 
+} from './api.js';
 
 let allCategories = [];
 let allMenuItems = [];
@@ -39,20 +37,12 @@ const formTitleHeader = document.getElementById('modal-form-title');
 const formCategorySelect = document.getElementById('form-category');
 const toastContainer = document.getElementById('toast-container');
 
-/**
- * Determine active stock state
- */
+// Helper to determine active state cleanly
 function isItemAvailable(item) {
-  if (!item) return false;
-  if (item.is_available === 0 || item.is_available === false || item.is_available === '0' || item.is_available === 'false') {
-    return false;
-  }
-  return true;
+  return item.is_available === undefined || item.is_available === null || item.is_available === 1 || item.is_available === true;
 }
 
-/**
- * Toast Notification Helper
- */
+// Toast Notification Helper
 function showToast(message, type = 'success') {
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
@@ -68,9 +58,7 @@ function showToast(message, type = 'success') {
   }, 3500);
 }
 
-/**
- * Update Dashboard Summary Metrics
- */
+// Update Counters
 function updateMetrics() {
   const total = allMenuItems.length;
   const active = allMenuItems.filter(i => isItemAvailable(i)).length;
@@ -81,9 +69,7 @@ function updateMetrics() {
   specialsCountEl.textContent = specials;
 }
 
-/**
- * Filter Items List
- */
+// Filter Logic
 function getFilteredItems() {
   let items = [...allMenuItems];
 
@@ -108,102 +94,90 @@ function getFilteredItems() {
   return items;
 }
 
-/**
- * Image Path Resolver
- */
+// Helper to format image paths
 function resolveImagePath(url) {
-  if (!url) return './images/default-dish.jpg';
-  if (url.startsWith('data:') || url.startsWith('http://') || url.startsWith('https://')) return url;
-  if (url.startsWith('/images/') || url.startsWith('images/')) {
-    const cleanName = url.replace(/^\/?(admin\/)?images\//, '');
-    return `./images/${cleanName}`;
-  }
-  return `./images/${url}`;
+  if (!url) return '/images/default-dish.jpg';
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
+  if (url.startsWith('/')) return url;
+  return `/${url}`;
 }
 
-/**
- * Render Menu Table Rows
- */
+// Render Table
 function renderTable() {
   const items = getFilteredItems();
   tableBody.innerHTML = '';
 
+  summaryText.textContent = `Showing ${items.length} of ${allMenuItems.length} dishes`;
+
   if (items.length === 0) {
     emptyState.classList.remove('hidden');
-    summaryText.textContent = `Showing 0 of ${allMenuItems.length} dishes`;
     return;
   }
-
   emptyState.classList.add('hidden');
-  summaryText.textContent = `Showing ${items.length} of ${allMenuItems.length} dishes`;
 
   items.forEach(item => {
     const tr = document.createElement('tr');
-    const isAvailable = isItemAvailable(item);
     const isVeg = item.is_vegetarian === 1 || item.is_vegetarian === true;
     const isSpicy = item.is_spicy === 1 || item.is_spicy === true;
     const isSpecial = item.is_chef_special === 1 || item.is_chef_special === true;
-    const priceNum = typeof item.price === 'number' ? item.price : parseFloat(item.price);
-    const formattedPrice = isNaN(priceNum) ? '0.00' : priceNum.toFixed(2);
+    const isAvailable = isItemAvailable(item);
+
+    const categoryObj = allCategories.find(c => c.id == item.category_id || c.slug === item.category_slug);
+    const categoryName = categoryObj ? categoryObj.name : (item.category_name || item.category_slug || 'General');
+    const imagePath = resolveImagePath(item.image_url);
 
     tr.innerHTML = `
       <td>
-        <div class="table-dish-cell">
-          <img src="${resolveImagePath(item.image_url)}" alt="${item.title}" class="dish-thumb" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&auto=format&fit=crop&q=80';" />
-          <div>
-            <div class="dish-name-row">
-              <span class="diet-icon ${isVeg ? 'veg' : 'non-veg'}">●</span>
-              <span class="table-dish-name">${item.title}</span>
-            </div>
-            <span class="table-dish-category">${item.category_name || 'Starters'}</span>
+        <div class="dish-cell">
+          <img src="${imagePath}" alt="${item.title}" class="dish-thumb" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&auto=format&fit=crop&q=80'" />
+          <div class="dish-details">
+            <span class="dish-title">${item.title}</span>
+            <span class="dish-desc-short">${item.description || 'No description provided.'}</span>
           </div>
         </div>
       </td>
+      <td><strong>${categoryName}</strong></td>
+      <td><span class="price-text">₹${parseFloat(item.price).toFixed(2)}</span></td>
       <td>
-        <span class="price-badge">₹${formattedPrice}</span>
-      </td>
-      <td>
-        <div class="tag-badges">
-          ${isVeg ? '<span class="tag-badge veg">Pure Veg</span>' : '<span class="tag-badge non-veg">Non-Veg</span>'}
-          ${isSpicy ? '<span class="tag-badge spicy">Spicy</span>' : ''}
-          ${isSpecial ? '<span class="tag-badge special">Chef Special</span>' : ''}
+        <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+          <span class="badge-tag ${isVeg ? 'veg' : 'non-veg'}">${isVeg ? 'Veg' : 'Non-Veg'}</span>
+          ${isSpicy ? '<span class="badge-tag spicy">Spicy</span>' : ''}
+          ${isSpecial ? '<span class="badge-tag special">Special</span>' : ''}
         </div>
       </td>
-      <td class="status-cell" data-id="${item.id}">
-        <button type="button" class="switch-btn toggle-availability ${isAvailable ? 'active' : ''}" data-id="${item.id}" aria-label="Toggle availability for ${item.title}">
-          <span class="switch-track" pointer-events="none">
-            <span class="switch-thumb" pointer-events="none"></span>
-          </span>
-          <span class="switch-text" pointer-events="none">${isAvailable ? 'Available' : 'Unavailable'}</span>
-        </button>
-      </td>
       <td>
-        <div class="action-buttons">
-          <button class="action-btn edit-btn" data-id="${item.id}" title="Edit Dish">
+        <label class="switch-label" title="Toggle Stock Availability">
+          <input type="checkbox" class="toggle-availability" data-id="${item.id}" ${isAvailable ? 'checked' : ''} />
+          <span class="slider"></span>
+        </label>
+      </td>
+      <td class="text-right">
+        <div class="actions-cell">
+          <button class="btn-icon edit-btn" data-id="${item.id}" title="Edit Dish">
             <i data-lucide="edit-3"></i>
           </button>
-          <button class="action-btn delete-btn" data-id="${item.id}" title="Delete Dish">
+          <button class="btn-icon danger delete-btn" data-id="${item.id}" title="Delete Dish">
             <i data-lucide="trash-2"></i>
           </button>
         </div>
       </td>
     `;
+
     tableBody.appendChild(tr);
   });
 
   if (window.lucide) window.lucide.createIcons();
 }
 
-/**
- * Populate Category Dropdown Options
- */
+// Populate Category Select Dropdowns
 function populateCategories() {
   categoryFilter.innerHTML = '<option value="all">All Categories</option>';
   formCategorySelect.innerHTML = '';
 
   allCategories.forEach(cat => {
+    if (cat.slug === 'veg' || cat.slug === 'non-veg') return;
     const optFilter = document.createElement('option');
-    optFilter.value = cat.slug;
+    optFilter.value = cat.slug || cat.id;
     optFilter.textContent = cat.name;
     categoryFilter.appendChild(optFilter);
 
@@ -214,36 +188,10 @@ function populateCategories() {
   });
 }
 
-/**
- * Image Source Tab Switcher
- */
-function switchImageSourceTab(source) {
-  const urlBtn = document.getElementById('img-source-url-btn');
-  const fileBtn = document.getElementById('img-source-file-btn');
-  const urlGroup = document.getElementById('image-url-group');
-  const fileGroup = document.getElementById('image-file-group');
-
-  if (source === 'url') {
-    urlBtn.classList.add('active');
-    fileBtn.classList.remove('active');
-    urlGroup.classList.remove('hidden');
-    fileGroup.classList.add('hidden');
-  } else {
-    fileBtn.classList.add('active');
-    urlBtn.classList.remove('active');
-    fileGroup.classList.remove('hidden');
-    urlGroup.classList.add('hidden');
-  }
-}
-
-/**
- * Open Editor Modal Form
- */
+// Modal Form Operations
 function openEditorModal(item = null) {
   editorForm.reset();
   const previewImg = document.getElementById('form-image-preview');
-  const fileInput = document.getElementById('form-image-file');
-  if (fileInput) fileInput.value = '';
 
   if (item) {
     formTitleHeader.textContent = 'Edit Menu Dish';
@@ -260,19 +208,12 @@ function openEditorModal(item = null) {
     document.getElementById('form-chef-special').checked = item.is_chef_special === 1 || item.is_chef_special === true;
     document.getElementById('form-available').checked = isItemAvailable(item);
     if (previewImg) previewImg.src = resolveImagePath(item.image_url);
-
-    if (item.image_url && item.image_url.startsWith('data:')) {
-      switchImageSourceTab('file');
-    } else {
-      switchImageSourceTab('url');
-    }
   } else {
     formTitleHeader.textContent = 'Add New Menu Dish';
     document.getElementById('form-item-id').value = '';
     document.getElementById('form-available').checked = true;
     document.getElementById('form-veg').checked = true;
-    if (previewImg) previewImg.src = './images/default-dish.jpg';
-    switchImageSourceTab('url');
+    if (previewImg) previewImg.src = '/images/default-dish.jpg';
   }
 
   editorModal.removeAttribute('aria-hidden');
@@ -290,58 +231,17 @@ function closeDeleteModal() {
   itemToDeleteId = null;
 }
 
-let lastAdminFingerprint = '';
-
-async function reloadDashboardLive(force = false) {
-  await backgroundSync();
-  const items = await fetchMenuItems('all', '', 'all', true);
-  const fingerprint = JSON.stringify(items);
-  if (!force && fingerprint === lastAdminFingerprint) return;
-  lastAdminFingerprint = fingerprint;
-
-  allMenuItems = items;
-  updateMetrics();
-  renderTable();
-}
-
-function setupRealtimeIntertabSync() {
-  try {
-    const bc = new BroadcastChannel('royal_menu_channel');
-    bc.onmessage = async (event) => {
-      if (event.data && event.data.type === 'MENU_UPDATED') {
-        await reloadDashboardLive(true);
-      }
-    };
-  } catch (e) {}
-
-  window.addEventListener('storage', async (e) => {
-    if (e.key === 'royal_menu_last_updated') {
-      await reloadDashboardLive(true);
-    }
-  });
-
-  setInterval(async () => {
-    await reloadDashboardLive();
-  }, 2000);
-}
-
-/**
- * Load Initial Dashboard Data
- */
+// Load Initial Data
 async function initDashboard() {
   allCategories = await fetchCategories();
   populateCategories();
 
   allMenuItems = await fetchMenuItems('all', '', 'all', true);
-  lastAdminFingerprint = JSON.stringify(allMenuItems);
   updateMetrics();
   renderTable();
-  setupRealtimeIntertabSync();
 }
 
-/**
- * Event Listeners Registration
- */
+// Event Listeners Setup
 function setupEventListeners() {
   searchInput.addEventListener('input', (e) => {
     currentSearch = e.target.value;
@@ -362,39 +262,11 @@ function setupEventListeners() {
   document.getElementById('close-editor-modal').addEventListener('click', closeEditorModal);
   document.getElementById('cancel-editor-btn').addEventListener('click', closeEditorModal);
 
-  const urlTabBtn = document.getElementById('img-source-url-btn');
-  const fileTabBtn = document.getElementById('img-source-file-btn');
-
-  if (urlTabBtn) urlTabBtn.addEventListener('click', () => switchImageSourceTab('url'));
-  if (fileTabBtn) fileTabBtn.addEventListener('click', () => switchImageSourceTab('file'));
-
   const formImageInput = document.getElementById('form-image');
   if (formImageInput) {
     formImageInput.addEventListener('input', (e) => {
       const previewImg = document.getElementById('form-image-preview');
       if (previewImg) previewImg.src = resolveImagePath(e.target.value.trim());
-    });
-  }
-
-  const formFileInput = document.getElementById('form-image-file');
-  if (formFileInput) {
-    formFileInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        if (file.size > 5 * 1024 * 1024) {
-          showToast('Image file size must be less than 5MB.', 'error');
-          formFileInput.value = '';
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const dataUrl = event.target.result;
-          document.getElementById('form-image').value = dataUrl;
-          const previewImg = document.getElementById('form-image-preview');
-          if (previewImg) previewImg.src = dataUrl;
-        };
-        reader.readAsDataURL(file);
-      }
     });
   }
 
@@ -416,31 +288,6 @@ function setupEventListeners() {
 
   // Table Delegates
   tableBody.addEventListener('click', async (e) => {
-    const toggleBtn = e.target.closest('.status-cell, .toggle-availability, .switch-btn');
-    if (toggleBtn) {
-      const id = toggleBtn.dataset.id || toggleBtn.querySelector('[data-id]')?.dataset.id;
-      const item = allMenuItems.find(i => i.id == id);
-      if (!item) return;
-
-      const newStatus = isItemAvailable(item) ? 0 : 1;
-      item.is_available = newStatus;
-      lastAdminFingerprint = JSON.stringify(allMenuItems);
-      updateMetrics();
-      renderTable();
-
-      showToast(`Updated stock status for ${item.title}.`, 'success');
-
-      const res = await toggleItemAvailability(id, newStatus === 1);
-      if (res.error) {
-        showToast(res.error, 'error');
-        item.is_available = newStatus === 1 ? 0 : 1;
-        lastAdminFingerprint = JSON.stringify(allMenuItems);
-        updateMetrics();
-        renderTable();
-      }
-      return;
-    }
-
     const editBtn = e.target.closest('.edit-btn');
     if (editBtn) {
       const id = editBtn.dataset.id;
@@ -457,6 +304,23 @@ function setupEventListeners() {
       deleteModal.removeAttribute('aria-hidden');
       deleteModal.classList.add('active');
       return;
+    }
+  });
+
+  tableBody.addEventListener('change', async (e) => {
+    if (e.target.classList.contains('toggle-availability')) {
+      const id = e.target.dataset.id;
+      const isChecked = e.target.checked;
+      const res = await toggleItemAvailability(id, isChecked);
+      if (res.error) {
+        showToast(res.error, 'error');
+        e.target.checked = !isChecked;
+      } else {
+        const item = allMenuItems.find(i => i.id == id);
+        if (item) item.is_available = isChecked ? 1 : 0;
+        updateMetrics();
+        showToast(`Updated stock status for ${item ? item.title : 'dish'}.`, 'success');
+      }
     }
   });
 
@@ -512,27 +376,47 @@ function setupEventListeners() {
 
   // Delete Confirmation Listener
   document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
-  document.getElementById('close-delete-modal').addEventListener('click', closeDeleteModal);
 
   document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
     if (!itemToDeleteId) return;
-
     const res = await deleteMenuItem(itemToDeleteId);
     closeDeleteModal();
 
     if (res.error) {
       showToast(res.error, 'error');
     } else {
-      showToast('Dish deleted successfully!', 'success');
-      allMenuItems = await fetchMenuItems('all', '', 'all', true);
+      showToast('Dish deleted from menu.', 'success');
+      allMenuItems = allMenuItems.filter(i => i.id != itemToDeleteId);
       updateMetrics();
       renderTable();
     }
   });
 }
 
-// Bootstrap Dashboard Application
+// Customer View Link Resolver
+function setupCustomerViewLinks() {
+  const brandLogoLink = document.getElementById('admin-brand-logo-link');
+  const customerViewBtn = document.getElementById('customer-view-btn');
+
+  let targetUrl = '/?from=admin';
+  if (window.location.protocol === 'file:') {
+    targetUrl = '../frontend/index.html?from=admin';
+  } else if (window.location.pathname.includes('/admin/')) {
+    if (window.location.pathname.endsWith('.html')) {
+      targetUrl = window.location.pathname.replace(/\/admin\/index\.html.*/, '/frontend/index.html?from=admin');
+    } else {
+      targetUrl = '/?from=admin';
+    }
+  }
+
+  if (brandLogoLink) brandLogoLink.href = targetUrl;
+  if (customerViewBtn) customerViewBtn.href = targetUrl;
+}
+
+// Run Application
 document.addEventListener('DOMContentLoaded', () => {
-  initDashboard();
+  try { sessionStorage.setItem('royal_admin_session', 'true'); } catch(e) {}
+  setupCustomerViewLinks();
   setupEventListeners();
+  initDashboard();
 });
