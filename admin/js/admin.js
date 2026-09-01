@@ -96,10 +96,13 @@ function getFilteredItems() {
 
 // Helper to format image paths
 function resolveImagePath(url) {
-  if (!url) return '/images/default-dish.jpg';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
-  if (url.startsWith('/')) return url;
-  return `/${url}`;
+  if (!url) return './images/default-dish.jpg';
+  if (url.startsWith('data:') || url.startsWith('http://') || url.startsWith('https://')) return url;
+  if (url.startsWith('/images/') || url.startsWith('images/')) {
+    const cleanName = url.replace(/^\/?(admin\/)?images\//, '');
+    return `./images/${cleanName}`;
+  }
+  return `./images/${url}`;
 }
 
 // Render Table
@@ -145,11 +148,12 @@ function renderTable() {
           ${isSpecial ? '<span class="badge-tag special">Special</span>' : ''}
         </div>
       </td>
-      <td>
-        <label class="switch-label" title="Toggle Stock Availability">
-          <input type="checkbox" class="toggle-availability" data-id="${item.id}" ${isAvailable ? 'checked' : ''} />
-          <span class="slider"></span>
-        </label>
+      <td class="status-cell" data-id="${item.id}">
+        <button type="button" class="switch-btn toggle-availability ${isAvailable ? 'active' : ''}" data-id="${item.id}" aria-label="Toggle availability for ${item.title}">
+          <span class="switch-track">
+            <span class="switch-thumb"></span>
+          </span>
+        </button>
       </td>
       <td class="text-right">
         <div class="actions-cell">
@@ -239,6 +243,12 @@ async function initDashboard() {
   allMenuItems = await fetchMenuItems('all', '', 'all', true);
   updateMetrics();
   renderTable();
+
+  setInterval(async () => {
+    const items = await fetchMenuItems(currentCategory, currentSearch, currentDiet, true);
+    allMenuItems = items;
+    updateMetrics();
+  }, 1000);
 }
 
 // Event Listeners Setup
@@ -261,6 +271,30 @@ function setupEventListeners() {
   document.getElementById('add-item-btn').addEventListener('click', () => openEditorModal());
   document.getElementById('close-editor-modal').addEventListener('click', closeEditorModal);
   document.getElementById('cancel-editor-btn').addEventListener('click', closeEditorModal);
+
+  const customerViewBtn = document.getElementById('customer-view-btn');
+  const brandLogoLink = document.getElementById('admin-brand-logo-link');
+
+  function resolveCustomerUrl() {
+    if (window.location.protocol === 'file:') {
+      return '../frontend/index.html';
+    }
+    if (window.location.port === '3001') {
+      return `${window.location.protocol}//${window.location.hostname}:3000/`;
+    }
+    if (window.location.pathname.includes('/admin')) {
+      return window.location.pathname.replace(/\/admin.*/, '/');
+    }
+    return `${window.location.origin}/`;
+  }
+
+  const resolvedUrl = resolveCustomerUrl();
+  if (customerViewBtn) {
+    customerViewBtn.href = resolvedUrl;
+  }
+  if (brandLogoLink) {
+    brandLogoLink.href = resolvedUrl;
+  }
 
   const formImageInput = document.getElementById('form-image');
   if (formImageInput) {
@@ -288,6 +322,29 @@ function setupEventListeners() {
 
   // Table Delegates
   tableBody.addEventListener('click', async (e) => {
+    const toggleBtn = e.target.closest('.status-cell, .toggle-availability, .switch-btn');
+    if (toggleBtn) {
+      const id = toggleBtn.dataset.id || toggleBtn.querySelector('[data-id]')?.dataset.id;
+      const item = allMenuItems.find(i => i.id == id);
+      if (!item) return;
+
+      const newStatus = isItemAvailable(item) ? 0 : 1;
+      item.is_available = newStatus;
+      updateMetrics();
+      renderTable();
+
+      showToast(`Updated stock status for ${item.title}.`, 'success');
+
+      const res = await toggleItemAvailability(id, newStatus === 1);
+      if (res.error) {
+        showToast(res.error, 'error');
+        item.is_available = newStatus === 1 ? 0 : 1;
+        updateMetrics();
+        renderTable();
+      }
+      return;
+    }
+
     const editBtn = e.target.closest('.edit-btn');
     if (editBtn) {
       const id = editBtn.dataset.id;
@@ -304,23 +361,6 @@ function setupEventListeners() {
       deleteModal.removeAttribute('aria-hidden');
       deleteModal.classList.add('active');
       return;
-    }
-  });
-
-  tableBody.addEventListener('change', async (e) => {
-    if (e.target.classList.contains('toggle-availability')) {
-      const id = e.target.dataset.id;
-      const isChecked = e.target.checked;
-      const res = await toggleItemAvailability(id, isChecked);
-      if (res.error) {
-        showToast(res.error, 'error');
-        e.target.checked = !isChecked;
-      } else {
-        const item = allMenuItems.find(i => i.id == id);
-        if (item) item.is_available = isChecked ? 1 : 0;
-        updateMetrics();
-        showToast(`Updated stock status for ${item ? item.title : 'dish'}.`, 'success');
-      }
     }
   });
 

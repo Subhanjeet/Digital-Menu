@@ -41,7 +41,9 @@ function checkAdminAccessVisibility() {
   }
 
   let targetUrl = '/admin/?from=frontend';
-  if (window.location.protocol === 'file:') {
+  if (window.location.port === '3000') {
+    targetUrl = `${window.location.protocol}//${window.location.hostname}:3001/?from=frontend`;
+  } else if (window.location.protocol === 'file:') {
     targetUrl = '../admin/index.html?from=frontend';
   } else if (window.location.pathname.includes('/frontend/')) {
     targetUrl = window.location.pathname.replace(/\/frontend\/.*/, '/admin/index.html?from=frontend');
@@ -95,10 +97,18 @@ function setupRealtimeIntertabSync() {
   } catch (e) {}
 
   window.addEventListener('storage', async (e) => {
-    if (e.key === 'royal_menu_last_updated') {
+    if (e.key === 'royal_menu_last_updated' || e.key === 'royal_menu_custom_items') {
       await loadMenuItemsLive(true);
     }
   });
+
+  window.addEventListener('focus', async () => {
+    await loadMenuItemsLive(true);
+  });
+
+  setInterval(async () => {
+    await loadMenuItemsLive();
+  }, 1000);
 }
 
 function setupEventListeners() {
@@ -154,6 +164,17 @@ function setupEventListeners() {
       updateSearchUIState();
       searchInput.focus();
       loadMenuItemsLive();
+    });
+  }
+
+  const adminPortalLink = document.getElementById('admin-portal-link');
+  if (adminPortalLink) {
+    adminPortalLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetUrl = window.location.port === '3000' 
+        ? `${window.location.protocol}//${window.location.hostname}:3001/?from=frontend` 
+        : `${window.location.origin}/admin/?from=frontend`;
+      window.location.href = targetUrl;
     });
   }
 
