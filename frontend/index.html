@@ -6,7 +6,7 @@
   <meta name="description" content="Explore the authentic menu at Royal Restaurant featuring Old Delhi Butter Chicken, Hyderabadi Biryanis, Tandoori Kebabs, Thalis, Mithai, and Masala Chai.">
   <meta name="theme-color" content="#14356A">
   <title>ASPORD | Royal Indian Culinary Menu</title>
-  <link rel="stylesheet" href="./styles/main.css">
+  <link rel="stylesheet" href="./styles/main.css?v=1.0.2">
   <!-- Lucide High Performance SVG Vector Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -20,7 +20,7 @@
         <span class="brand-name">ASPORD</span>
         <span class="brand-badge">Indian Menu</span>
       </a>
-      <a href="/admin/" id="admin-portal-link" class="admin-portal-link" aria-label="Open Admin Dashboard">
+      <a href="http://localhost:3001/?from=frontend" id="admin-portal-link" class="admin-portal-link" aria-label="Open Admin Dashboard">
         <i data-lucide="shield-check"></i> Admin Portal
       </a>
     </div>
@@ -64,6 +64,22 @@
         <span id="search-shortcut-badge" class="search-shortcut">Ctrl K</span>
       </div>
 
+      <!-- Dietary Preference Filter Bar -->
+      <div class="diet-filter-wrapper" id="diet-filter-wrapper" role="radiogroup" aria-label="Dietary preference filter">
+        <button type="button" class="diet-pill active" data-diet="all" role="radio" aria-checked="true">
+          <i data-lucide="utensils" style="width: 14px; height: 14px;"></i>
+          <span>All Dishes</span>
+        </button>
+        <button type="button" class="diet-pill veg" data-diet="veg" role="radio" aria-checked="false">
+          <i data-lucide="leaf" style="width: 14px; height: 14px;"></i>
+          <span>Pure Veg</span>
+        </button>
+        <button type="button" class="diet-pill nonveg" data-diet="non-veg" role="radio" aria-checked="false">
+          <i data-lucide="flame" style="width: 14px; height: 14px;"></i>
+          <span>Non-Veg</span>
+        </button>
+      </div>
+
       <!-- 10X Luxury Glassmorphic Category Navigation Wrapper -->
       <div class="category-nav-wrapper">
         <nav class="category-nav" id="category-nav" aria-label="Menu categories">
@@ -103,6 +119,6 @@
   </footer>
 
   <!-- Script Modules -->
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/customerApp.js?v=1.0.10"></script>
 </body>
 </html>

@@ -1,0 +1,20 @@
+{
+  "name": "menu-system-admin",
+  "version": "1.0.0",
+  "description": "Admin UI for Interactive Menu System",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve -c 0 -l 3001 .",
+    "dev": "npx serve -c 0 -l 3001 .",
+    "admin": "npx serve -c 0 -l 3001 ."
+  },
+  "keywords": [
+    "admin",
+    "menu",
+    "html",
+    "css",
+    "js"
+  ],
+  "author": "",
+  "license": "ISC"
+}

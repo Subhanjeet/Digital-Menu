@@ -88,6 +88,60 @@
   pointer-events: none;
 }
 
+/* Dietary Preference Filter Bar */
+.diet-filter-wrapper {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.diet-pill {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1.5px solid var(--color-neutral-border);
+  border-radius: var(--radius-full);
+  background-color: #FFFFFF;
+  color: var(--color-primary-dark);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: var(--transition-micro);
+}
+
+.diet-pill:hover,
+.diet-pill:focus-visible {
+  border-color: var(--color-gold);
+  background-color: var(--color-gold-light);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.diet-pill.active {
+  background: var(--color-primary-dark);
+  color: var(--color-gold);
+  border-color: var(--color-gold);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(11, 27, 54, 0.2);
+}
+
+.diet-pill.veg.active {
+  background: #064E3B;
+  color: #6EE7B7;
+  border-color: #34D399;
+}
+
+.diet-pill.nonveg.active {
+  background: #7F1D1D;
+  color: #FCA5A5;
+  border-color: #F87171;
+}
+
 /* Floating Category Deck Wrapper */
 .category-nav-wrapper {
   max-width: 1200px;

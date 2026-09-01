@@ -51,13 +51,13 @@ CREATE TABLE `menu_items` (
 -- Seed Data: Insert 7 Indian Categories
 -- ----------------------------------------------------------
 INSERT INTO `categories` (`id`, `slug`, `name`, `description`, `icon`, `display_order`) VALUES
-(1, 'starters', 'Starters', 'Crispy pakodas, kebabs & street style chats', 'cookie-bite', 1),
-(2, 'tandoor', 'Tandoor Grills', 'Clay oven charcoal roasted tikka & kebabs', 'fire', 2),
-(3, 'curries', 'Curries', 'Rich North & South Indian gravies & dals', 'utensils', 3),
-(4, 'biryani', 'Biryani & Rice', 'Fragrant dum biryanis & seasoned basmati rice', 'bowl-rice', 4),
-(5, 'breads', 'Breads & Thalis', 'Butter naans, rotis & complete royal thalis', 'bread-slice', 5),
+(1, 'starters', 'Starters', 'Crispy pakodas, kebabs & street style chats', 'cookie', 1),
+(2, 'tandoor', 'Tandoor Grills', 'Clay oven charcoal roasted tikka & kebabs', 'flame', 2),
+(3, 'curries', 'Curries', 'Rich North & South Indian gravies & dals', 'soup', 3),
+(4, 'biryani', 'Biryani & Rice', 'Fragrant dum biryanis & seasoned basmati rice', 'wheat', 4),
+(5, 'breads', 'Breads & Thalis', 'Butter naans, rotis & complete royal thalis', 'sandwich', 5),
 (6, 'desserts', 'Desserts', 'Traditional Indian mithai, halwa & kulfis', 'ice-cream', 6),
-(7, 'beverages', 'Drinks & Chai', 'Masala chai, Punjabi lassi & refreshing drinks', 'mug-hot', 7);
+(7, 'beverages', 'Drinks & Chai', 'Masala chai, Punjabi lassi & refreshing drinks', 'coffee', 7);
 
 -- ----------------------------------------------------------
 -- Seed Data: Insert 50 Authentic Indian Items
@@ -100,7 +100,7 @@ INSERT INTO `menu_items` (`id`, `category_id`, `title`, `description`, `price`, 
 (28, 4, 'Lucknowi Chicken Biryani', 'Awadhi style mildly spiced chicken biryani infused with kewra water and saffron.', 370.00, '₹', 'images/lucknowi-chicken-biryani.jpg', 4.8, '22 min', 640, FALSE, FALSE, FALSE),
 (29, 4, 'Jeera Rice with Desi Ghee', 'Fragrant basmati rice tempered with cumin seeds and pure desi ghee.', 160.00, '₹', 'images/jeera-rice-with-desi-ghee.jpg', 4.5, '10 min', 280, FALSE, TRUE, FALSE),
 (30, 4, 'South Indian Curd Rice', 'Soft steamed rice mixed with cool yogurt, mustard seeds, curry leaves, and pomegranate.', 180.00, '₹', 'images/south-indian-curd-rice.jpg', 4.6, '10 min', 290, FALSE, TRUE, FALSE),
-(31, 3, 'Egg Dum Biryani', 'Boiled eggs marinated in biryani spices cooked with dum saffron basmati rice.', 280.00, '₹', 'images/egg-dum-biryani.jpg', 4.6, '18 min', 580, TRUE, FALSE, FALSE),
+(31, 4, 'Egg Dum Biryani', 'Boiled eggs marinated in biryani spices cooked with dum saffron basmati rice.', 280.00, '₹', 'images/egg-dum-biryani.jpg', 4.6, '18 min', 580, TRUE, FALSE, FALSE),
 (32, 4, 'Kashmiri Sweet Pulao', 'Sweet fragrant rice cooked with ghee, saffron, dried fruits, nuts, and pineapple.', 240.00, '₹', 'images/kashmiri-sweet-pulao.jpg', 4.7, '15 min', 420, FALSE, TRUE, FALSE),
 
 -- Breads & Thalis (33 to 38)

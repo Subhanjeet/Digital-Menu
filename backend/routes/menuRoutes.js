@@ -1,16 +1,53 @@
 /**
- * High Performance Express Menu Router with Memory Query Cache and Full Admin CRUD
+ * Express Menu Router
+ * Handles CRUD operations for Menu Categories and Menu Items with in-memory caching and local JSON storage persistence.
  */
 
 const express = require('express');
 const router = express.Router();
-const { pool } = require('../config/db');
+const { pool } = require('../config/database');
 const { FALLBACK_CATEGORIES, FALLBACK_MENU_ITEMS } = require('../data/fallbackData');
+const fs = require('fs');
+const path = require('path');
+
+const STORE_PATH = path.join(__dirname, '../data/localStore.json');
 
 let cacheCategories = [...FALLBACK_CATEGORIES];
 let cacheMenuItems = [...FALLBACK_MENU_ITEMS];
 let lastCacheTime = 0;
 const CACHE_TTL_MS = 30000;
+
+function loadLocalStore() {
+  try {
+    if (fs.existsSync(STORE_PATH)) {
+      const raw = fs.readFileSync(STORE_PATH, 'utf8');
+      const parsed = JSON.parse(raw);
+      if (parsed.items && Array.isArray(parsed.items) && parsed.items.length > 0) {
+        cacheMenuItems = parsed.items;
+      }
+      if (parsed.categories && Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+        cacheCategories = parsed.categories;
+      }
+    }
+  } catch (e) {
+    // Fallback safely
+  }
+}
+
+function saveLocalStore() {
+  try {
+    const data = {
+      items: cacheMenuItems,
+      categories: cacheCategories,
+      updatedAt: new Date().toISOString()
+    };
+    fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), 'utf8');
+  } catch (e) {
+    // Fallback safely
+  }
+}
+
+loadLocalStore();
 
 async function getCachedData(includeUnavailable = false) {
   const now = Date.now();
@@ -29,8 +66,9 @@ async function getCachedData(includeUnavailable = false) {
       if (catRows && catRows.length > 0) cacheCategories = catRows;
       if (itemRows && itemRows.length > 0) cacheMenuItems = itemRows;
       lastCacheTime = now;
+      saveLocalStore();
     } catch (err) {
-      lastCacheTime = now; // Prevent repeating failed DB queries on every request
+      lastCacheTime = now;
     }
   }
 
@@ -43,11 +81,12 @@ async function getCachedData(includeUnavailable = false) {
 }
 
 function resetCache() {
-  lastCacheTime = Date.now();
+  lastCacheTime = 0;
+  saveLocalStore();
 }
 
 /**
- * GET /api/categories - Ultra-fast categories response
+ * GET /api/categories - Fetch all categories
  */
 router.get('/categories', async (req, res) => {
   const { categories, source } = await getCachedData(true);
@@ -72,14 +111,14 @@ router.get('/menu', async (req, res) => {
     filtered = filtered.filter(item => item.is_vegetarian === 0 || item.is_vegetarian === false);
   }
 
-  // 2. Specific Category Filter
+  // 2. Category Filter
   if (category && category !== 'all' && category !== 'veg' && category !== 'non-veg') {
     filtered = filtered.filter(item => 
       item.category_slug === category || item.category_id == category
     );
   }
 
-  // 3. Search Query Filter
+  // 3. Search Term Filter
   if (search && search.trim() !== '') {
     const term = search.trim().toLowerCase();
     filtered = filtered.filter(item =>
@@ -92,7 +131,7 @@ router.get('/menu', async (req, res) => {
 });
 
 /**
- * POST /api/menu - Add a new menu item
+ * POST /api/menu - Create a new menu item
  */
 router.post('/menu', async (req, res) => {
   const { 
@@ -195,14 +234,15 @@ router.put('/menu/:id', async (req, res) => {
         ]
       );
     } catch (err) {
-      // Fallback update
+      // Fallback
     }
   }
 
   const index = cacheMenuItems.findIndex(item => item.id == itemId);
+  const parsedId = (index !== -1 && cacheMenuItems[index].id) ? cacheMenuItems[index].id : (!isNaN(Number(itemId)) ? Number(itemId) : itemId);
 
   const updatedItem = {
-    id: itemId,
+    id: parsedId,
     category_id: parseInt(category_id, 10),
     category_slug,
     category_name,
@@ -231,7 +271,7 @@ router.put('/menu/:id', async (req, res) => {
 });
 
 /**
- * PATCH /api/menu/:id/availability - Toggle item availability status
+ * PATCH /api/menu/:id/availability - Toggle item stock availability
  */
 router.patch('/menu/:id/availability', async (req, res) => {
   const itemId = req.params.id;

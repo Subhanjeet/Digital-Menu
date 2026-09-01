@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
-const { testConnection } = require('./config/db');
-const menuRoutes = require('./routes/menu');
+const { testConnection } = require('./config/database');
+const menuRoutes = require('./routes/menuRoutes');
 require('dotenv').config();
 
 const app = express();
@@ -19,11 +19,23 @@ app.use(express.urlencoded({ extended: true }));
 
 const path = require('path');
 
+// Serve Shared Dish Assets
+app.use('/images', express.static(path.join(__dirname, '../frontend/images')));
+app.use('/admin/images', express.static(path.join(__dirname, '../admin/images')));
+
 // Serve Standalone Admin Portal
 app.use('/admin', express.static(path.join(__dirname, '../admin')));
 
 // Serve Customer Frontend App
 app.use(express.static(path.join(__dirname, '../frontend')));
+
+// Disable caching for API responses to guarantee live sync
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  next();
+});
 
 // API Route Registration
 app.use('/api', menuRoutes);
