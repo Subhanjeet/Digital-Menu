@@ -1,79 +1,107 @@
 /* ==========================================================
-   CSS VARIABLES & DESIGN SYSTEM TOKENS - 5-STAR MICHELIN THEME
-   Palette: Champagne Ivory #FDFBF7, Deep Navy #0B1B36, Gold #D4AF37
+   DESIGN SYSTEM TOKENS — LUXURY FINE-DINING EDITION
+   3 Core Colors: Midnight Navy, Warm Alabaster, Antique Brass
    ========================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Outfit:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Outfit:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Michelin Brand Palette */
-  --color-primary: #14356A;
-  --color-primary-dark: #0B1B36;
-  --color-primary-light: #1E4988;
+  /* Core Palette 1: Midnight Obsidian Navy */
+  --color-primary: #12264A;
+  --color-primary-dark: #091529;
+  --color-primary-light: #1C3866;
 
-  /* Champagne & Bronze Accents */
-  --color-gold: #D4AF37;
-  --color-gold-hover: #E5C158;
-  --color-gold-light: rgba(212, 175, 55, 0.12);
-  --color-gold-border: rgba(212, 175, 55, 0.3);
+  /* Core Palette 2: Burnished Antique Brass / Gold */
+  --color-gold: #C8A24A;
+  --color-gold-ink: #8F6D1E;       /* WCAG AA contrast on light surfaces */
+  --color-gold-soft: #EAD292;      /* Luminous champagne on dark surfaces */
+  --color-gold-hover: #D8B45E;
+  --color-gold-light: rgba(200, 162, 74, 0.11);
+  --color-gold-border: rgba(200, 162, 74, 0.28);
 
-  --color-secondary-blue: #3B719F;
-  --color-secondary-blue-light: #F0F4F8;
-
-  --color-neutral-dark: #0B1B36;
-  --color-neutral-body: #475569;
-  --color-neutral-muted: #64748B;
-  --color-neutral-border: #E2E8F0;
-  
-  /* Champagne Ivory Canvas */
-  --color-bg-main: #FDFBF7;
+  /* Core Palette 3: Warm Alabaster & Neutrals */
+  --color-bg-main: #FBF8F1;
   --color-surface-card: #FFFFFF;
-  --color-surface-ivory: #FAF6EE;
+  --color-surface-ivory: #F4EFE2;
+  --color-neutral-dark: #0F1A2B;
+  --color-neutral-body: #334155;
+  --color-neutral-muted: #5B6779;
+  --color-neutral-border: rgba(15, 26, 43, 0.09);
 
-  /* Typography System */
+  /* Semantic Aliases */
+  --color-secondary-blue: #1C3866;
+  --color-secondary-blue-light: #F2EFE7;
+  --color-text-muted: #5B6779;
+  --color-border: rgba(15, 26, 43, 0.12);
+  --color-danger: #B42318;
+
+  /* Typography — Clean 3-Tier Editorial Scale */
   --font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Playfair Display', Georgia, serif;
 
-  --font-size-sm: 0.875rem;   /* 14px */
-  --font-size-base: 1rem;     /* 16px */
-  --font-size-lg: 1.25rem;    /* 20px */
-  --font-size-xl: 1.75rem;    /* 28px */
-  --font-size-2xl: 2.25rem;   /* 36px */
+  --font-size-sm: 0.875rem;    /* Meta / Caption (14px) */
+  --font-size-base: 1rem;      /* Body / Card Title (16px) */
+  --font-size-lg: 1.5rem;      /* Section Heading (24px) */
+  --font-size-xl: 1.75rem;     /* Wordmark / Stat (28px) */
+  --font-size-2xl: 2.5rem;     /* Hero Display (40px) */
 
-  /* Spacing Grid (8px base) */
+  /* 8px Spacing Grid */
   --space-xs: 8px;
   --space-sm: 16px;
   --space-md: 24px;
   --space-lg: 32px;
   --space-xl: 48px;
 
-  /* Touch & Radius */
+  /* Touch Targets & Radii */
   --touch-target-min: 44px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-full: 9999px;
 
-  /* Floating Elevation Shadows */
-  --shadow-sm: 0 2px 8px rgba(11, 27, 54, 0.04);
-  --shadow-md: 0 8px 24px rgba(11, 27, 54, 0.08);
-  --shadow-gold: 0 6px 20px rgba(212, 175, 55, 0.25);
+  /* Soft Architectural Elevation */
+  --shadow-sm: 0 2px 10px rgba(9, 21, 41, 0.04), 0 1px 2px rgba(9, 21, 41, 0.03);
+  --shadow-md: 0 12px 32px rgba(9, 21, 41, 0.09), 0 2px 8px rgba(9, 21, 41, 0.04);
+  --shadow-lg: 0 24px 60px rgba(9, 21, 41, 0.24);
+  --shadow-gold: 0 6px 20px rgba(200, 162, 74, 0.22);
 
-  /* Transitions */
+  /* Motion */
   --transition-micro: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-panel: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-panel: all 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Global Reset */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: var(--font-family);
   background-color: var(--color-bg-main);
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(200, 162, 74, 0.06) 0%, transparent 42%),
+    radial-gradient(circle at 88% 6%, rgba(18, 38, 74, 0.04) 0%, transparent 38%);
   color: var(--color-neutral-body);
-  line-height: 1.6;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

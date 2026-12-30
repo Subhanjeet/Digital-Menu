@@ -78,7 +78,13 @@ const FALLBACK_MENU_ITEMS = [
   { id: 50, category_id: 7, category_slug: 'beverages', title: 'Cold Badam Milk', description: 'Chilled almond milk infused with saffron strands, green cardamom, and slivered almonds.', price: '130.00', currency: '₹', image_url: 'images/cold-badam-milk.jpg', rating: '4.7', prep_time: '5 min', calories: 220, is_spicy: 0, is_vegetarian: 1, is_chef_special: 0, is_available: 1 }
 ];
 
+const categoryNameById = new Map(FALLBACK_CATEGORIES.map((cat) => [cat.id, cat.name]));
+const FALLBACK_MENU_ITEMS_ENRICHED = FALLBACK_MENU_ITEMS.map((item) => ({
+  ...item,
+  category_name: categoryNameById.get(item.category_id) || 'General'
+}));
+
 module.exports = {
   FALLBACK_CATEGORIES,
-  FALLBACK_MENU_ITEMS
+  FALLBACK_MENU_ITEMS: FALLBACK_MENU_ITEMS_ENRICHED
 };

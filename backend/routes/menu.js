@@ -1,53 +1,206 @@
 /**
- * High Performance Express Menu Router with Memory Query Cache and Full Admin CRUD
+ * Express Menu Router with MySQL Pool, Cache Fallback, Validation & Optional Admin Auth
  */
 
+const crypto = require('crypto');
 const express = require('express');
 const router = express.Router();
-const { pool } = require('../config/db');
+const { getPool } = require('../config/db');
 const { FALLBACK_CATEGORIES, FALLBACK_MENU_ITEMS } = require('../data/fallbackData');
 
-let cacheCategories = [...FALLBACK_CATEGORIES];
-let cacheMenuItems = [...FALLBACK_MENU_ITEMS];
+let cacheCategories = FALLBACK_CATEGORIES.map((c) => ({ ...c }));
+let cacheMenuItems = FALLBACK_MENU_ITEMS.map((i) => ({ ...i }));
 let lastCacheTime = 0;
+let lastDataSource = 'fallback';
 const CACHE_TTL_MS = 30000;
+
+const DB_OFFLINE_CODES = new Set([
+  'ECONNREFUSED',
+  'ENOTFOUND',
+  'ETIMEDOUT',
+  'EHOSTUNREACH',
+  'ER_ACCESS_DENIED_ERROR',
+  'ER_BAD_DB_ERROR',
+  'PROTOCOL_CONNECTION_LOST'
+]);
+
+function isDbOfflineError(err) {
+  if (!err) return false;
+  if (DB_OFFLINE_CODES.has(err.code)) return true;
+  if (Array.isArray(err.errors) && err.errors.some((sub) => isDbOfflineError(sub))) return true;
+  return false;
+}
+
+function invalidateCache() {
+  lastCacheTime = 0;
+}
+
+function isValidPositiveInt(raw) {
+  return typeof raw === 'string' || typeof raw === 'number'
+    ? /^\d+$/.test(String(raw)) && parseInt(String(raw), 10) > 0
+    : false;
+}
+
+function isSafeImageUrl(url) {
+  if (!url) return true;
+  const trimmed = url.trim();
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return true;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+  return /^[a-zA-Z0-9._\-/]+$/.test(trimmed);
+}
+
+function toBooleanFlag(value, fallback = 0) {
+  if (value === undefined) return fallback;
+  return value === true || value === 1 || value === '1' || value === 'true' ? 1 : 0;
+}
+
+function parseItemPayload(body, categories) {
+  if (!body || typeof body !== 'object') {
+    return { data: null, error: 'Request body must be a JSON object.' };
+  }
+
+  const rawTitle = typeof body.title === 'string' ? body.title.trim() : '';
+  if (!rawTitle || rawTitle.length > 150) {
+    return { data: null, error: 'Title is required and must be 150 characters or fewer.' };
+  }
+
+  const categoryId = parseInt(String(body.category_id), 10);
+  if (!Number.isInteger(categoryId) || categoryId <= 0) {
+    return { data: null, error: 'A valid category_id is required.' };
+  }
+
+  const category = categories.find((c) => c.id === categoryId);
+  if (!category) {
+    return { data: null, error: 'Selected category does not exist.' };
+  }
+
+  if (body.price === undefined || body.price === null || body.price === '') {
+    return { data: null, error: 'Price is required.' };
+  }
+  const numPrice = Number(body.price);
+  if (!Number.isFinite(numPrice) || numPrice < 0 || numPrice > 999999.99) {
+    return { data: null, error: 'Price must be a valid number between 0 and 999999.99.' };
+  }
+
+  const rawDescription = typeof body.description === 'string' ? body.description.trim() : '';
+  if (rawDescription.length > 1000) {
+    return { data: null, error: 'Description must be 1000 characters or fewer.' };
+  }
+
+  const rawImageUrl = typeof body.image_url === 'string' ? body.image_url.trim() : '';
+  const imageUrl = rawImageUrl || 'images/default-dish.jpg';
+  if (imageUrl.length > 255 || !isSafeImageUrl(imageUrl)) {
+    return { data: null, error: 'Image URL must be a valid relative path or http(s) URL.' };
+  }
+
+  const rawPrepTime = typeof body.prep_time === 'string' ? body.prep_time.trim() : '';
+  const prepTime = (rawPrepTime || '15 min').slice(0, 20);
+
+  let calories = 300;
+  if (body.calories !== undefined && body.calories !== null && body.calories !== '') {
+    const parsedCal = parseInt(String(body.calories), 10);
+    if (!Number.isInteger(parsedCal) || parsedCal < 0 || parsedCal > 20000) {
+      return { data: null, error: 'Calories must be a non-negative integer.' };
+    }
+    calories = parsedCal;
+  }
+
+  return {
+    data: {
+      category_id: categoryId,
+      category_slug: category.slug,
+      category_name: category.name,
+      title: rawTitle,
+      description: rawDescription,
+      price: numPrice.toFixed(2),
+      image_url: imageUrl,
+      prep_time: prepTime,
+      calories,
+      is_spicy: toBooleanFlag(body.is_spicy, 0),
+      is_vegetarian: toBooleanFlag(body.is_vegetarian, 0),
+      is_chef_special: toBooleanFlag(body.is_chef_special, 0),
+      is_available: body.is_available === undefined ? 1 : toBooleanFlag(body.is_available, 1)
+    },
+    error: null
+  };
+}
+
+function timingSafeMatch(provided, expected) {
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function requireAdminAuth(req, res, next) {
+  const configuredKey = process.env.ADMIN_API_KEY || '';
+  if (!configuredKey) {
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(503).json({
+        data: null,
+        error: 'Admin write endpoints are disabled until ADMIN_API_KEY is configured.'
+      });
+    }
+    return next();
+  }
+
+  const headerKey = req.get('x-admin-key') || '';
+  const authHeader = req.get('authorization') || '';
+  const bearerKey = authHeader.toLowerCase().startsWith('bearer ')
+    ? authHeader.slice(7).trim()
+    : '';
+  const providedKey = headerKey || bearerKey;
+
+  if (!providedKey || !timingSafeMatch(providedKey, configuredKey)) {
+    return res.status(401).json({
+      data: null,
+      error: 'Unauthorized. Please provide a valid admin API key.'
+    });
+  }
+
+  return next();
+}
 
 async function getCachedData(includeUnavailable = false) {
   const now = Date.now();
 
-  if (pool && (now - lastCacheTime > CACHE_TTL_MS)) {
+  if (now - lastCacheTime > CACHE_TTL_MS) {
     try {
-      const [catRows] = await pool.query(
+      const dbPool = getPool();
+      const [catRows] = await dbPool.query(
         'SELECT * FROM categories WHERE is_active = TRUE ORDER BY display_order ASC'
       );
-      const [itemRows] = await pool.query(
-        `SELECT m.*, c.slug as category_slug, c.name as category_name 
-         FROM menu_items m 
-         JOIN categories c ON m.category_id = c.id 
+      const [itemRows] = await dbPool.query(
+        `SELECT m.*, c.slug AS category_slug, c.name AS category_name
+         FROM menu_items m
+         JOIN categories c ON m.category_id = c.id
          ORDER BY m.is_chef_special DESC, m.id ASC`
       );
-      if (catRows && catRows.length > 0) cacheCategories = catRows;
-      if (itemRows && itemRows.length > 0) cacheMenuItems = itemRows;
+      cacheCategories = Array.isArray(catRows) ? catRows : [];
+      cacheMenuItems = Array.isArray(itemRows) ? itemRows : [];
+      lastDataSource = 'live';
       lastCacheTime = now;
     } catch (err) {
-      lastCacheTime = now; // Prevent repeating failed DB queries on every request
+      if (lastDataSource !== 'live') {
+        lastDataSource = 'fallback';
+      }
+      lastCacheTime = now;
     }
   }
 
-  let itemsToReturn = [...cacheMenuItems];
-  if (!includeUnavailable) {
-    itemsToReturn = itemsToReturn.filter(item => item.is_available === 1 || item.is_available === true || item.is_available === undefined);
-  }
+  const items = includeUnavailable
+    ? cacheMenuItems.slice()
+    : cacheMenuItems.filter((item) => item.is_available === 1 || item.is_available === true);
 
-  return { categories: cacheCategories, items: itemsToReturn, source: 'live' };
-}
-
-function resetCache() {
-  lastCacheTime = Date.now();
+  return {
+    categories: cacheCategories.slice(),
+    items,
+    source: lastDataSource
+  };
 }
 
 /**
- * GET /api/categories - Ultra-fast categories response
+ * GET /api/categories
  */
 router.get('/categories', async (req, res) => {
   const { categories, source } = await getCachedData(true);
@@ -55,34 +208,30 @@ router.get('/categories', async (req, res) => {
 });
 
 /**
- * GET /api/menu - Instant multi-filtered memory query
+ * GET /api/menu
  */
 router.get('/menu', async (req, res) => {
   const { category, search, dietFilter, admin, includeUnavailable } = req.query;
   const isAdminReq = admin === 'true' || includeUnavailable === 'true';
-  
+
   const { items, source } = await getCachedData(isAdminReq);
+  let filtered = items;
 
-  let filtered = [...items];
-
-  // 1. Dietary Filter (veg / non-veg)
   if (dietFilter === 'veg' || category === 'veg') {
-    filtered = filtered.filter(item => item.is_vegetarian === 1 || item.is_vegetarian === true);
+    filtered = filtered.filter((item) => item.is_vegetarian === 1 || item.is_vegetarian === true);
   } else if (dietFilter === 'non-veg' || category === 'non-veg') {
-    filtered = filtered.filter(item => item.is_vegetarian === 0 || item.is_vegetarian === false);
+    filtered = filtered.filter((item) => item.is_vegetarian === 0 || item.is_vegetarian === false);
   }
 
-  // 2. Specific Category Filter
   if (category && category !== 'all' && category !== 'veg' && category !== 'non-veg') {
-    filtered = filtered.filter(item => 
-      item.category_slug === category || item.category_id == category
+    filtered = filtered.filter(
+      (item) => item.category_slug === category || String(item.category_id) === String(category)
     );
   }
 
-  // 3. Search Query Filter
-  if (search && search.trim() !== '') {
+  if (typeof search === 'string' && search.trim() !== '') {
     const term = search.trim().toLowerCase();
-    filtered = filtered.filter(item =>
+    filtered = filtered.filter((item) =>
       item.title.toLowerCase().includes(term) ||
       (item.description && item.description.toLowerCase().includes(term))
     );
@@ -92,192 +241,226 @@ router.get('/menu', async (req, res) => {
 });
 
 /**
- * POST /api/menu - Add a new menu item
+ * GET /api/menu/:id
  */
-router.post('/menu', async (req, res) => {
-  const { 
-    title, description, price, category_id, image_url, 
-    prep_time, calories, is_spicy, is_vegetarian, is_chef_special, is_available 
-  } = req.body;
+router.get('/menu/:id', async (req, res) => {
+  if (!isValidPositiveInt(req.params.id)) {
+    return res.status(400).json({ data: null, error: 'Invalid menu item ID.' });
+  }
+  const itemId = parseInt(req.params.id, 10);
+  const { items, source } = await getCachedData(true);
+  const item = items.find((entry) => Number(entry.id) === itemId);
 
-  if (!title || !title.trim() || !category_id || price === undefined) {
-    return res.status(400).json({ data: null, error: 'Title, category, and price are required fields.' });
+  if (!item) {
+    return res.status(404).json({ data: null, error: 'Menu item not found.' });
   }
 
-  const numPrice = parseFloat(price);
-  if (isNaN(numPrice) || numPrice < 0) {
-    return res.status(400).json({ data: null, error: 'Price must be a valid positive number.' });
-  }
+  return res.status(200).json({ data: item, error: null, source });
+});
 
-  const category = (cacheCategories || FALLBACK_CATEGORIES).find(c => c.id == category_id);
-  const category_slug = category ? category.slug : 'starters';
-  const category_name = category ? category.name : 'Starters';
+/**
+ * POST /api/menu
+ */
+router.post('/menu', requireAdminAuth, async (req, res) => {
+  const { categories, source } = await getCachedData(true);
+  const { data: payload, error } = parseItemPayload(req.body, categories);
+  if (error) {
+    return res.status(400).json({ data: null, error });
+  }
 
   let newItemId = Date.now();
+  let usedSource = source;
 
-  if (pool) {
-    try {
-      const [result] = await pool.query(
-        `INSERT INTO menu_items (category_id, title, description, price, currency, image_url, prep_time, calories, is_spicy, is_vegetarian, is_chef_special, is_available)
-         VALUES (?, ?, ?, ?, '₹', ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          category_id, title.trim(), description || '', numPrice.toFixed(2),
-          image_url || 'images/default-dish.jpg', prep_time || '15 min',
-          calories || 300, is_spicy ? 1 : 0, is_vegetarian ? 1 : 0,
-          is_chef_special ? 1 : 0, is_available !== false ? 1 : 0
-        ]
-      );
-      if (result && result.insertId) newItemId = result.insertId;
-    } catch (err) {
-      // Fallback
+  try {
+    const dbPool = getPool();
+    const [result] = await dbPool.query(
+      `INSERT INTO menu_items
+        (category_id, title, description, price, currency, image_url, prep_time, calories, is_spicy, is_vegetarian, is_chef_special, is_available)
+       VALUES (?, ?, ?, ?, '₹', ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        payload.category_id, payload.title, payload.description, payload.price,
+        payload.image_url, payload.prep_time, payload.calories, payload.is_spicy,
+        payload.is_vegetarian, payload.is_chef_special, payload.is_available
+      ]
+    );
+    newItemId = result.insertId;
+    usedSource = 'live';
+    lastDataSource = 'live';
+  } catch (err) {
+    if (!isDbOfflineError(err)) {
+      return res.status(500).json({ data: null, error: 'Failed to create menu item.' });
     }
+    usedSource = 'fallback';
   }
 
   const newItem = {
     id: newItemId,
-    category_id: parseInt(category_id, 10),
-    category_slug,
-    category_name,
-    title: title.trim(),
-    description: description || '',
-    price: numPrice.toFixed(2),
+    ...payload,
     currency: '₹',
-    image_url: image_url || 'images/default-dish.jpg',
-    rating: '4.8',
-    prep_time: prep_time || '15 min',
-    calories: calories ? parseInt(calories, 10) : 300,
-    is_spicy: is_spicy ? 1 : 0,
-    is_vegetarian: is_vegetarian ? 1 : 0,
-    is_chef_special: is_chef_special ? 1 : 0,
-    is_available: is_available !== false ? 1 : 0
+    rating: '4.8'
   };
 
   cacheMenuItems.unshift(newItem);
-  resetCache();
+  if (usedSource === 'live') {
+    invalidateCache();
+  }
 
-  return res.status(201).json({ data: newItem, error: null });
+  return res.status(201).json({ data: newItem, error: null, source: usedSource });
 });
 
 /**
- * PUT /api/menu/:id - Edit an existing menu item
+ * PUT /api/menu/:id
  */
-router.put('/menu/:id', async (req, res) => {
-  const itemId = req.params.id;
-  const { 
-    title, description, price, category_id, image_url, 
-    prep_time, calories, is_spicy, is_vegetarian, is_chef_special, is_available 
-  } = req.body;
+router.put('/menu/:id', requireAdminAuth, async (req, res) => {
+  if (!isValidPositiveInt(req.params.id)) {
+    return res.status(400).json({ data: null, error: 'Invalid menu item ID.' });
+  }
+  const itemId = parseInt(req.params.id, 10);
 
-  if (!title || !title.trim() || !category_id || price === undefined) {
-    return res.status(400).json({ data: null, error: 'Title, category, and price are required.' });
+  const { categories, source } = await getCachedData(true);
+  const { data: payload, error } = parseItemPayload(req.body, categories);
+  if (error) {
+    return res.status(400).json({ data: null, error });
   }
 
-  const numPrice = parseFloat(price);
-  if (isNaN(numPrice) || numPrice < 0) {
-    return res.status(400).json({ data: null, error: 'Price must be a valid positive number.' });
-  }
+  let usedSource = source;
+  const existingIndex = cacheMenuItems.findIndex((item) => Number(item.id) === itemId);
 
-  const category = (cacheCategories || FALLBACK_CATEGORIES).find(c => c.id == category_id);
-  const category_slug = category ? category.slug : 'starters';
-  const category_name = category ? category.name : 'Starters';
-
-  if (pool) {
-    try {
-      await pool.query(
-        `UPDATE menu_items 
-         SET category_id = ?, title = ?, description = ?, price = ?, image_url = ?, prep_time = ?, calories = ?, is_spicy = ?, is_vegetarian = ?, is_chef_special = ?, is_available = ?
-         WHERE id = ?`,
-        [
-          category_id, title.trim(), description || '', numPrice.toFixed(2),
-          image_url || 'images/default-dish.jpg', prep_time || '15 min',
-          calories || 300, is_spicy ? 1 : 0, is_vegetarian ? 1 : 0,
-          is_chef_special ? 1 : 0, is_available ? 1 : 0, itemId
-        ]
-      );
-    } catch (err) {
-      // Fallback update
+  try {
+    const dbPool = getPool();
+    const [result] = await dbPool.query(
+      `UPDATE menu_items
+       SET category_id = ?, title = ?, description = ?, price = ?, image_url = ?,
+           prep_time = ?, calories = ?, is_spicy = ?, is_vegetarian = ?,
+           is_chef_special = ?, is_available = ?
+       WHERE id = ?`,
+      [
+        payload.category_id, payload.title, payload.description, payload.price,
+        payload.image_url, payload.prep_time, payload.calories, payload.is_spicy,
+        payload.is_vegetarian, payload.is_chef_special, payload.is_available,
+        itemId
+      ]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ data: null, error: 'Menu item not found.' });
+    }
+    usedSource = 'live';
+    lastDataSource = 'live';
+  } catch (err) {
+    if (!isDbOfflineError(err)) {
+      return res.status(500).json({ data: null, error: 'Failed to update menu item.' });
+    }
+    usedSource = 'fallback';
+    if (existingIndex === -1) {
+      return res.status(404).json({ data: null, error: 'Menu item not found.' });
     }
   }
-
-  const index = cacheMenuItems.findIndex(item => item.id == itemId);
 
   const updatedItem = {
     id: itemId,
-    category_id: parseInt(category_id, 10),
-    category_slug,
-    category_name,
-    title: title.trim(),
-    description: description || '',
-    price: numPrice.toFixed(2),
-    currency: '₹',
-    image_url: image_url || 'images/default-dish.jpg',
-    rating: index !== -1 ? cacheMenuItems[index].rating : '4.8',
-    prep_time: prep_time || '15 min',
-    calories: calories ? parseInt(calories, 10) : 300,
-    is_spicy: is_spicy ? 1 : 0,
-    is_vegetarian: is_vegetarian ? 1 : 0,
-    is_chef_special: is_chef_special ? 1 : 0,
-    is_available: is_available ? 1 : 0
+    ...payload,
+    currency: existingIndex !== -1 ? (cacheMenuItems[existingIndex].currency || '₹') : '₹',
+    rating: existingIndex !== -1 ? (cacheMenuItems[existingIndex].rating || '4.8') : '4.8'
   };
 
-  if (index !== -1) {
-    cacheMenuItems[index] = updatedItem;
+  if (existingIndex !== -1) {
+    cacheMenuItems[existingIndex] = updatedItem;
   } else {
     cacheMenuItems.unshift(updatedItem);
   }
-  resetCache();
+  if (usedSource === 'live') {
+    invalidateCache();
+  }
 
-  return res.status(200).json({ data: updatedItem, error: null });
+  return res.status(200).json({ data: updatedItem, error: null, source: usedSource });
 });
 
 /**
- * PATCH /api/menu/:id/availability - Toggle item availability status
+ * PATCH /api/menu/:id/availability
  */
-router.patch('/menu/:id/availability', async (req, res) => {
-  const itemId = req.params.id;
-  const { is_available } = req.body;
+router.patch('/menu/:id/availability', requireAdminAuth, async (req, res) => {
+  if (!isValidPositiveInt(req.params.id)) {
+    return res.status(400).json({ data: null, error: 'Invalid menu item ID.' });
+  }
+  const itemId = parseInt(req.params.id, 10);
 
-  if (is_available === undefined) {
+  if (!req.body || req.body.is_available === undefined) {
     return res.status(400).json({ data: null, error: 'is_available state is required.' });
   }
+  if (typeof req.body.is_available !== 'boolean' && req.body.is_available !== 0 && req.body.is_available !== 1) {
+    return res.status(400).json({ data: null, error: 'is_available must be a boolean or 0/1.' });
+  }
 
-  const availFlag = is_available ? 1 : 0;
+  const availFlag = toBooleanFlag(req.body.is_available, 1);
+  const existingItem = cacheMenuItems.find((item) => Number(item.id) === itemId);
+  let usedSource = lastDataSource;
 
-  if (pool) {
-    try {
-      await pool.query('UPDATE menu_items SET is_available = ? WHERE id = ?', [availFlag, itemId]);
-    } catch (err) {
-      // Fallback
+  try {
+    const dbPool = getPool();
+    const [result] = await dbPool.query(
+      'UPDATE menu_items SET is_available = ? WHERE id = ?',
+      [availFlag, itemId]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ data: null, error: 'Menu item not found.' });
+    }
+    usedSource = 'live';
+    lastDataSource = 'live';
+  } catch (err) {
+    if (!isDbOfflineError(err)) {
+      return res.status(500).json({ data: null, error: 'Failed to update availability.' });
+    }
+    usedSource = 'fallback';
+    if (!existingItem) {
+      return res.status(404).json({ data: null, error: 'Menu item not found.' });
     }
   }
 
-  const item = cacheMenuItems.find(i => i.id == itemId);
-  if (item) {
-    item.is_available = availFlag;
+  if (existingItem) {
+    existingItem.is_available = availFlag;
   }
-  resetCache();
+  if (usedSource === 'live') {
+    invalidateCache();
+  }
 
-  return res.status(200).json({ data: { id: itemId, is_available: availFlag }, error: null });
+  return res.status(200).json({ data: { id: itemId, is_available: availFlag }, error: null, source: usedSource });
 });
 
 /**
- * DELETE /api/menu/:id - Delete a menu item
+ * DELETE /api/menu/:id
  */
-router.delete('/menu/:id', async (req, res) => {
-  const itemId = req.params.id;
+router.delete('/menu/:id', requireAdminAuth, async (req, res) => {
+  if (!isValidPositiveInt(req.params.id)) {
+    return res.status(400).json({ data: null, error: 'Invalid menu item ID.' });
+  }
+  const itemId = parseInt(req.params.id, 10);
+  const existingIndex = cacheMenuItems.findIndex((item) => Number(item.id) === itemId);
+  let usedSource = lastDataSource;
 
-  if (pool) {
-    try {
-      await pool.query('DELETE FROM menu_items WHERE id = ?', [itemId]);
-    } catch (err) {
-      // Fallback
+  try {
+    const dbPool = getPool();
+    const [result] = await dbPool.query('DELETE FROM menu_items WHERE id = ?', [itemId]);
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ data: null, error: 'Menu item not found.' });
+    }
+    usedSource = 'live';
+    lastDataSource = 'live';
+  } catch (err) {
+    if (!isDbOfflineError(err)) {
+      return res.status(500).json({ data: null, error: 'Failed to delete menu item.' });
+    }
+    usedSource = 'fallback';
+    if (existingIndex === -1) {
+      return res.status(404).json({ data: null, error: 'Menu item not found.' });
     }
   }
 
-  cacheMenuItems = cacheMenuItems.filter(item => item.id != itemId);
-  resetCache();
+  cacheMenuItems = cacheMenuItems.filter((item) => Number(item.id) !== itemId);
+  if (usedSource === 'live') {
+    invalidateCache();
+  }
 
-  return res.status(200).json({ data: { success: true, id: itemId }, error: null });
+  return res.status(200).json({ data: { success: true, id: itemId }, error: null, source: usedSource });
 });
 
 module.exports = router;

@@ -1,49 +1,54 @@
 /* ==========================================================
-   5-STAR MICHELIN CATEGORY HEADER BANNER STYLES
+   EDITORIAL CATEGORY SECTION HEADER
    ========================================================== */
 
 .category-header-banner {
-  max-width: 1200px;
-  margin: var(--space-xs) auto 0;
+  max-width: 1240px;
+  margin: var(--space-md) auto 0;
   padding: 0 var(--space-md);
 }
 
 .category-banner-card {
-  background: var(--color-surface-ivory);
-  border: 1px solid var(--color-gold-border);
-  border-radius: var(--radius-lg);
-  padding: 16px var(--space-md);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-gold-border);
+  border-radius: 0;
+  padding: 0 0 16px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  box-shadow: var(--shadow-sm);
+  gap: 6px;
+  box-shadow: none;
 }
 
 .category-banner-title {
   font-family: var(--font-serif);
-  font-size: 1.35rem;
+  font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+  font-weight: 600;
   color: var(--color-primary-dark);
+  letter-spacing: -0.01em;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .cat-banner-icon {
   width: 22px;
   height: 22px;
-  color: var(--color-gold);
+  color: var(--color-gold-ink);
+  flex-shrink: 0;
 }
 
 .cat-count-badge {
-  background-color: var(--color-primary-dark);
-  color: #FFE89C;
+  background-color: var(--color-surface-ivory);
+  color: var(--color-primary-dark);
   font-family: var(--font-family);
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 3px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 4px 14px;
   border-radius: var(--radius-full);
   margin-left: auto;
-  border: 1px solid var(--color-gold);
+  border: 1px solid var(--color-gold-border);
 }
 
 .category-banner-desc {
@@ -51,28 +56,24 @@
   color: var(--color-neutral-muted);
 }
 
-/* Responsive Category Banner Queries */
 @media (max-width: 768px) {
   .category-header-banner {
-    padding: 0 10px;
+    margin-top: var(--space-sm);
+    padding: 0 16px;
   }
 
   .category-banner-card {
-    padding: 12px 14px;
+    padding-bottom: 12px;
   }
 
   .category-banner-title {
-    font-size: 1.15rem;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
   }
 
   .cat-count-badge {
-    padding: 2px 8px;
-    font-size: 0.7rem;
-  }
-
-  .category-banner-desc {
-    font-size: 0.8rem;
+    margin-left: 0;
+    padding: 3px 10px;
+    font-size: 0.74rem;
   }
 }

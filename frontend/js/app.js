@@ -1,31 +1,40 @@
-import { fetchCategoriesSync, fetchMenuItemsSync, fetchMenuItems, backgroundSync } from './api.js';
-import { openModal, closeModal } from './modal.js';
-import { 
-  renderCategoryTabs, 
-  renderCategoryBanner, 
-  renderMenuGrid, 
-  renderEmptyState 
+import { fetchCategories, fetchMenuItems, fetchMenuItemsSync } from './api.js';
+import { openModal, closeModal, isModalOpen } from './modal.js';
+import {
+  renderCategoryTabs,
+  renderCategoryBanner,
+  renderMenuGrid,
+  renderLoadingState,
+  renderEmptyState,
+  renderErrorBanner
 } from './renderers.js';
 
 const categoryNav = document.getElementById('category-nav');
 const categoryHeaderBanner = document.getElementById('category-header-banner');
 const menuGrid = document.getElementById('menu-grid');
 const searchInput = document.getElementById('search-input');
-const itemModal = document.getElementById('item-modal');
 const closeModalBtn = document.getElementById('close-modal-btn');
 const adminPortalLink = document.getElementById('admin-portal-link');
+
+const SYNC_INTERVAL_MS = 15000;
 
 let dietFilter = 'all';
 let activeCategory = 'all';
 let currentSearch = '';
 let searchDebounceTimer = null;
 let allItemsCache = [];
+let categoriesCache = [];
+let lastRenderedFingerprint = '';
+let latestRequestId = 0;
 
 async function initApp() {
   checkAdminAccessVisibility();
-  const categories = fetchCategoriesSync();
-  renderCategoryTabs(categoryNav, categories, activeCategory, dietFilter);
-  await loadMenuItemsLive();
+  renderLoadingState(menuGrid);
+
+  const catResult = await fetchCategories();
+  categoriesCache = catResult.data;
+
+  await loadMenuItemsLive({ force: true, refreshAllCounts: true });
   setupEventListeners();
   setupRealtimeIntertabSync();
 }
@@ -37,7 +46,11 @@ function checkAdminAccessVisibility() {
   const isFromAdmin = urlParams.get('from') === 'admin';
 
   if (isFromAdmin) {
-    sessionStorage.setItem('royal_admin_session', 'true');
+    try {
+      sessionStorage.setItem('royal_admin_session', 'true');
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   let targetUrl = '/admin/?from=frontend';
@@ -52,31 +65,54 @@ function checkAdminAccessVisibility() {
   adminPortalLink.href = targetUrl;
   adminPortalLink.style.display = 'inline-flex';
 
-  const hasAdminSession = sessionStorage.getItem('royal_admin_session') === 'true';
-  const labelText = (isFromAdmin || hasAdminSession) ? 'Back to Admin' : 'Admin Portal';
-  adminPortalLink.innerHTML = `<i data-lucide="shield-check"></i> <span>${labelText}</span>`;
+  let hasAdminSession = false;
+  try {
+    hasAdminSession = sessionStorage.getItem('royal_admin_session') === 'true';
+  } catch {
+    // Ignore storage errors
+  }
+
+  const labelText = isFromAdmin || hasAdminSession ? 'Back to Admin' : 'Admin Portal';
+  adminPortalLink.innerHTML = '<i data-lucide="shield-check"></i> <span></span>';
+  const labelSpan = adminPortalLink.querySelector('span');
+  if (labelSpan) labelSpan.textContent = labelText;
 
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
     window.lucide.createIcons();
   }
 }
 
-let lastRenderedFingerprint = '';
+async function loadMenuItemsLive({ force = false, refreshAllCounts = false } = {}) {
+  const requestId = ++latestRequestId;
 
-async function loadMenuItemsLive(force = false) {
-  await backgroundSync();
-  const items = await fetchMenuItems(activeCategory, currentSearch, dietFilter);
-  const categories = fetchCategoriesSync();
-  allItemsCache = items;
+  if (refreshAllCounts) {
+    const allResult = await fetchMenuItems('all', '', 'all');
+    if (requestId !== latestRequestId) return;
+    if (activeCategory === 'all' && !currentSearch && dietFilter === 'all') {
+      allItemsCache = allResult.data;
+      renderMenuView(allResult.data, allResult.error, force);
+      return;
+    }
+  }
 
-  const currentFingerprint = `${activeCategory}_${currentSearch}_${dietFilter}_${JSON.stringify(items)}`;
+  const result = await fetchMenuItems(activeCategory, currentSearch, dietFilter);
+  if (requestId !== latestRequestId) return;
+
+  allItemsCache = result.data;
+  renderMenuView(result.data, result.error, force);
+}
+
+function renderMenuView(items, errorMessage, force) {
+  const allForCounts = fetchMenuItemsSync('all', '', 'all');
+  const currentFingerprint = `${activeCategory}_${currentSearch}_${dietFilter}_${errorMessage || ''}_${JSON.stringify(items)}`;
   if (!force && currentFingerprint === lastRenderedFingerprint) {
     return;
   }
   lastRenderedFingerprint = currentFingerprint;
 
-  renderCategoryBanner(categoryHeaderBanner, categories, items.length, activeCategory, dietFilter);
-  renderCategoryTabs(categoryNav, categories, activeCategory, dietFilter);
+  renderCategoryBanner(categoryHeaderBanner, categoriesCache, items.length, activeCategory, dietFilter);
+  renderErrorBanner(categoryHeaderBanner, errorMessage);
+  renderCategoryTabs(categoryNav, categoriesCache, allForCounts, activeCategory, dietFilter);
 
   if (!items || items.length === 0) {
     renderEmptyState(menuGrid);
@@ -89,26 +125,30 @@ async function loadMenuItemsLive(force = false) {
 function setupRealtimeIntertabSync() {
   try {
     const bc = new BroadcastChannel('royal_menu_channel');
-    bc.onmessage = async (event) => {
+    bc.onmessage = (event) => {
       if (event.data && event.data.type === 'MENU_UPDATED') {
-        await loadMenuItemsLive(true);
+        loadMenuItemsLive({ force: true, refreshAllCounts: true });
       }
     };
-  } catch (e) {}
+  } catch {
+    // BroadcastChannel unavailable
+  }
 
-  window.addEventListener('storage', async (e) => {
+  window.addEventListener('storage', (e) => {
     if (e.key === 'royal_menu_last_updated' || e.key === 'royal_menu_custom_items') {
-      await loadMenuItemsLive(true);
+      loadMenuItemsLive({ force: true, refreshAllCounts: true });
     }
   });
 
-  window.addEventListener('focus', async () => {
-    await loadMenuItemsLive(true);
+  window.addEventListener('focus', () => {
+    loadMenuItemsLive({ refreshAllCounts: true });
   });
 
-  setInterval(async () => {
-    await loadMenuItemsLive();
-  }, 1000);
+  setInterval(() => {
+    if (!document.hidden) {
+      loadMenuItemsLive({ refreshAllCounts: true });
+    }
+  }, SYNC_INTERVAL_MS);
 }
 
 function setupEventListeners() {
@@ -117,16 +157,11 @@ function setupEventListeners() {
     if (!tabBtn) return;
 
     const slug = tabBtn.dataset.slug;
-
     if (slug === 'all') {
       dietFilter = 'all';
       activeCategory = 'all';
-    } else if (slug === 'veg') {
-      dietFilter = (dietFilter === 'veg') ? 'all' : 'veg';
-    } else if (slug === 'non-veg') {
-      dietFilter = (dietFilter === 'non-veg') ? 'all' : 'non-veg';
     } else {
-      activeCategory = (activeCategory === slug) ? 'all' : slug;
+      activeCategory = activeCategory === slug ? 'all' : slug;
     }
 
     loadMenuItemsLive();
@@ -154,7 +189,7 @@ function setupEventListeners() {
     searchDebounceTimer = setTimeout(() => {
       currentSearch = e.target.value;
       loadMenuItemsLive();
-    }, 15);
+    }, 150);
   });
 
   if (searchClearBtn) {
@@ -167,22 +202,11 @@ function setupEventListeners() {
     });
   }
 
-  const adminPortalLink = document.getElementById('admin-portal-link');
-  if (adminPortalLink) {
-    adminPortalLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      const targetUrl = window.location.port === '3000' 
-        ? `${window.location.protocol}//${window.location.hostname}:3001/?from=frontend` 
-        : `${window.location.origin}/admin/?from=frontend`;
-      window.location.href = targetUrl;
-    });
-  }
-
   menuGrid.addEventListener('click', (e) => {
     const detailBtn = e.target.closest('.btn-details');
     if (!detailBtn) return;
     const itemId = detailBtn.dataset.id;
-    const item = allItemsCache.find(i => i.id == itemId);
+    const item = allItemsCache.find((i) => String(i.id) === String(itemId));
     if (item) openModal(item);
   });
 
@@ -190,28 +214,19 @@ function setupEventListeners() {
     closeModalBtn.addEventListener('click', closeModal);
   }
 
-  if (itemModal) {
-    itemModal.addEventListener('click', (e) => {
-      if (e.target === itemModal) closeModal();
-    });
-  }
-
   document.addEventListener('keydown', (e) => {
+    const activeTag = document.activeElement ? document.activeElement.tagName : '';
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       searchInput.focus();
-    } else if (e.key === '/' && document.activeElement !== searchInput && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+    } else if (e.key === '/' && document.activeElement !== searchInput && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
       e.preventDefault();
       searchInput.focus();
-    } else if (e.key === 'Escape') {
-      if (itemModal && itemModal.classList.contains('active')) {
-        closeModal();
-      } else if (document.activeElement === searchInput && searchInput.value.length > 0) {
-        searchInput.value = '';
-        currentSearch = '';
-        updateSearchUIState();
-        loadMenuItemsLive();
-      }
+    } else if (e.key === 'Escape' && !isModalOpen() && document.activeElement === searchInput && searchInput.value.length > 0) {
+      searchInput.value = '';
+      currentSearch = '';
+      updateSearchUIState();
+      loadMenuItemsLive();
     }
   });
 }

@@ -1,12 +1,13 @@
 /* ==========================================================
-   MODAL WINDOW & LIVE CINEMAGRAPH FOOD PRESENTATION STYLES
+   EDITORIAL DISH PRESENTATION MODAL
    ========================================================== */
 
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(11, 27, 54, 0.7);
-  backdrop-filter: blur(6px);
+  background-color: rgba(9, 21, 41, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -25,29 +26,31 @@
 .modal-container {
   background-color: var(--color-surface-card);
   border: 1px solid var(--color-gold-border);
-  border-radius: var(--radius-lg);
-  max-width: 560px;
+  border-radius: 20px;
+  max-width: 580px;
   width: 100%;
-  padding: var(--space-md);
-  box-shadow: 0 20px 40px rgba(11, 27, 54, 0.25);
-  transform: scale(0.95);
+  padding: 0;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(16px) scale(0.97);
   transition: var(--transition-panel);
   position: relative;
+  overflow: hidden;
 }
 
 .modal-overlay.active .modal-container {
-  transform: scale(1);
+  transform: translateY(0) scale(1);
 }
 
 .modal-close {
   position: absolute;
   top: 16px;
   right: 16px;
-  width: 36px;
-  height: 36px;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-gold-border);
-  background-color: rgba(11, 27, 54, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background-color: rgba(9, 21, 41, 0.78);
+  backdrop-filter: blur(8px);
   color: #FFFFFF;
   cursor: pointer;
   display: flex;
@@ -60,20 +63,25 @@
 .modal-close:hover,
 .modal-close:focus-visible {
   background-color: var(--color-gold);
+  border-color: var(--color-gold);
   color: var(--color-primary-dark);
   outline: none;
 }
 
-/* Modal Cinemagraph Video Container */
 .modal-video-wrapper {
   position: relative;
   width: 100%;
-  height: 240px;
-  border-radius: var(--radius-md);
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  background-color: #000000;
-  border: 1.5px solid var(--color-gold-border);
-  box-shadow: 0 4px 16px rgba(11, 27, 54, 0.15);
+  background-color: var(--color-primary-dark);
+}
+
+.modal-video-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 21, 41, 0.12) 0%, rgba(9, 21, 41, 0) 45%, rgba(9, 21, 41, 0.65) 100%);
+  pointer-events: none;
 }
 
 .cinemagraph-food-view {
@@ -87,91 +95,170 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: cinemagraphZoom 10s ease-in-out infinite alternate;
+  display: block;
+  animation: cinemagraphZoom 14s ease-in-out infinite alternate;
 }
 
 .steam-overlay {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 80%, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 70%);
-  animation: steamRise 3s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse at 50% 85%, rgba(255, 255, 255, 0.16) 0%, transparent 65%);
+  animation: steamRise 4s ease-in-out infinite alternate;
   pointer-events: none;
 }
 
 .sizzle-glow-overlay {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 40% 40%, rgba(212, 175, 55, 0.18) 0%, transparent 60%);
-  animation: sizzlePulse 2s ease-in-out infinite alternate;
+  background: radial-gradient(circle at 35% 35%, rgba(200, 162, 74, 0.14) 0%, transparent 60%);
   pointer-events: none;
 }
 
 @keyframes cinemagraphZoom {
   0% { transform: scale(1); }
-  100% { transform: scale(1.08) rotate(0.5deg); }
+  100% { transform: scale(1.06); }
 }
 
 @keyframes steamRise {
-  0% { opacity: 0.2; transform: translateY(5px); }
-  100% { opacity: 0.6; transform: translateY(-8px); }
-}
-
-@keyframes sizzlePulse {
-  0% { opacity: 0.3; }
-  100% { opacity: 0.7; }
+  0% { opacity: 0.15; transform: translateY(4px); }
+  100% { opacity: 0.45; transform: translateY(-6px); }
 }
 
 .video-live-tag {
   position: absolute;
-  bottom: 12px;
-  left: 12px;
-  background: rgba(11, 27, 54, 0.85);
+  bottom: 16px;
+  left: 24px;
+  z-index: 2;
+  background: rgba(9, 21, 41, 0.8);
   backdrop-filter: blur(8px);
-  color: var(--color-gold);
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 4px 12px;
+  color: var(--color-gold-soft);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 5px 12px;
   border-radius: var(--radius-full);
   border: 1px solid var(--color-gold-border);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .pulse-icon {
-  color: #F97316;
-  animation: flamePulse 1s ease-in-out infinite alternate;
+  width: 13px;
+  height: 13px;
+  color: var(--color-gold);
 }
 
-@keyframes flamePulse {
-  0% { transform: scale(1); }
-  100% { transform: scale(1.25); }
+.modal-content-body {
+  padding: var(--space-md);
 }
 
-/* Responsive Modal Queries */
+.modal-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-bottom: 12px;
+}
+
+.modal-dish-title {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+  line-height: 1.22;
+  margin-bottom: 10px;
+}
+
+.modal-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.modal-dish-price {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--color-gold-ink);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.modal-dish-desc {
+  color: var(--color-neutral-body);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  margin-bottom: var(--space-md);
+}
+
+.modal-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 16px;
+  background: var(--color-surface-ivory);
+  border: 1px solid var(--color-gold-border);
+  border-radius: var(--radius-md);
+}
+
+.modal-spec-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.modal-spec-item + .modal-spec-item {
+  border-left: 1px solid var(--color-gold-border);
+}
+
+.modal-spec-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-neutral-muted);
+}
+
+.modal-spec-label svg.lucide {
+  width: 14px;
+  height: 14px;
+  color: var(--color-gold-ink);
+}
+
+.modal-spec-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
 @media (max-width: 640px) {
   .modal-overlay {
-    padding: 10px;
+    padding: 0;
     align-items: flex-end;
   }
 
   .modal-container {
-    padding: 14px;
-    max-height: 90vh;
+    max-height: 92vh;
     overflow-y: auto;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
+    border-radius: 20px 20px 0 0;
   }
 
-  .modal-video-wrapper {
-    height: 180px;
+  .modal-content-body {
+    padding: 20px 20px 28px;
   }
 
-  .modal-close {
-    width: 44px;
-    height: 44px;
-    top: 10px;
-    right: 10px;
+  .modal-dish-title {
+    font-size: 1.35rem;
+  }
+
+  .modal-specs-grid {
+    gap: 8px;
+    padding: 12px;
   }
 }

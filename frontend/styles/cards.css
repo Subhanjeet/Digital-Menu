@@ -1,13 +1,13 @@
 /* ==========================================================
-   5-STAR MICHELIN FOOD CARD COMPONENT STYLES
-   4:3 High-Impact Imagery, Playfair Serif, Floating Shadows
+   EDITORIAL FINE-DINING DISH CARD
+   Full-bleed 4:3 Photography, 24px Content Padding, Brass Accents
    ========================================================== */
 
 .menu-card {
   background-color: var(--color-surface-card);
-  border: 1px solid rgba(212, 175, 55, 0.25);
+  border: 1px solid var(--color-neutral-border);
   border-radius: var(--radius-lg);
-  padding: 18px;
+  padding: 0;
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-sm);
@@ -15,31 +15,37 @@
   position: relative;
   overflow: hidden;
   content-visibility: auto;
-  contain-intrinsic-size: 400px;
+  contain-intrinsic-size: 420px;
 }
 
 .menu-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 35px rgba(11, 27, 54, 0.12);
-  border-color: var(--color-gold);
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-gold-border);
 }
 
 .card-image-wrapper {
   position: relative;
   width: 100%;
-  height: 200px;
-  border-radius: var(--radius-md);
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  margin-bottom: var(--space-sm);
-  background-color: var(--color-neutral-border);
-  border: 1px solid rgba(212, 175, 55, 0.15);
+  background-color: var(--color-surface-ivory);
+}
+
+.card-image-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 21, 41, 0) 55%, rgba(9, 21, 41, 0.38) 100%);
+  pointer-events: none;
 }
 
 .card-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 300ms ease;
+  display: block;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .menu-card:hover .card-image {
@@ -48,48 +54,66 @@
 
 .card-badge {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  background: linear-gradient(135deg, var(--color-gold) 0%, #B38F24 100%);
-  color: var(--color-primary-dark);
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 4px 10px;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  background: rgba(9, 21, 41, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--color-gold-soft);
+  border: 1px solid var(--color-gold-border);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 5px 12px;
   border-radius: var(--radius-full);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  letter-spacing: 0.1em;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+}
+
+.card-badge svg.lucide {
+  width: 13px;
+  height: 13px;
+}
+
+.card-body {
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: var(--space-xs);
-  margin-bottom: 6px;
+  gap: 12px;
+  margin-bottom: var(--space-xs);
 }
 
 .card-title {
   font-family: var(--font-serif);
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 1.2rem;
+  font-weight: 600;
   color: var(--color-primary-dark);
-  line-height: 1.3;
+  line-height: 1.28;
 }
 
 .card-price {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #B38F24;
+  font-family: var(--font-family);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-gold-ink);
   white-space: nowrap;
+  padding-top: 2px;
 }
 
 .card-description {
   font-size: var(--font-size-sm);
   color: var(--color-neutral-muted);
+  line-height: 1.55;
   margin-bottom: var(--space-sm);
   flex-grow: 1;
   display: -webkit-box;
@@ -102,15 +126,16 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--space-xs);
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: var(--space-sm);
   border-top: 1px solid var(--color-neutral-border);
 }
 
 .card-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   font-size: var(--font-size-sm);
 }
 
@@ -131,36 +156,50 @@
 
 .tag-pill {
   font-size: 0.72rem;
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
-  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  letter-spacing: 0.03em;
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
 
 .tag-pill.veg {
-  background-color: #DCFCE7;
-  color: #166534;
-  border: 1px solid #86EFAC;
+  background-color: #ECFDF3;
+  color: #067647;
+  border: 1px solid #ABEFC6;
 }
 
 .tag-pill.nonveg {
-  background-color: #FEE2E2;
-  color: #991B1B;
-  border: 1px solid #FCA5A5;
+  background-color: #FEF3F2;
+  color: #B42318;
+  border: 1px solid #FECDCA;
+}
+
+.tag-pill.spicy {
+  background-color: #FFF4ED;
+  color: #B93815;
+  border: 1px solid #F9DBAF;
+}
+
+.tag-pill.special {
+  background-color: var(--color-gold-light);
+  color: var(--color-gold-ink);
+  border: 1px solid var(--color-gold-border);
 }
 
 .btn-details {
-  min-height: 38px;
-  padding: 0 14px;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-  color: #FFE89C;
-  border: 1px solid var(--color-gold);
-  border-radius: var(--radius-sm);
+  min-height: var(--touch-target-min);
+  padding: 0 18px;
+  background: var(--color-primary-dark);
+  color: var(--color-gold-soft);
+  border: 1px solid var(--color-primary-dark);
+  border-radius: var(--radius-full);
   font-family: inherit;
   font-size: var(--font-size-sm);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   cursor: pointer;
   transition: var(--transition-micro);
   display: inline-flex;
@@ -168,9 +207,21 @@
   gap: 4px;
 }
 
+.btn-details svg.lucide {
+  width: 15px;
+  height: 15px;
+  transition: transform 150ms ease;
+}
+
 .btn-details:hover,
 .btn-details:focus-visible {
-  background: linear-gradient(135deg, var(--color-gold) 0%, #B38F24 100%);
+  background: var(--color-gold);
   color: var(--color-primary-dark);
+  border-color: var(--color-gold);
+  box-shadow: var(--shadow-gold);
   outline: none;
+}
+
+.btn-details:hover svg.lucide {
+  transform: translateX(3px);
 }

@@ -1,47 +1,57 @@
 /* ==========================================================
-   AESTHETIC FLOATING CATEGORY DECK & SEARCH STYLES
-   Color System Fix: Crisp Gold Glow, High Contrast & Zero Shadow Bleed
+   FLOATING SEARCH & CATEGORY RIBBON
+   Clean Alabaster Glass, Tactile Pills & Crisp Brass Accents
    ========================================================== */
 
 .controls-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: var(--space-md) var(--space-md) var(--space-xs);
+  max-width: 1240px;
+  margin: -20px auto 0;
+  padding: 0 var(--space-md) var(--space-xs);
+  position: relative;
+  z-index: 20;
 }
 
 .search-wrapper {
-  max-width: 500px;
-  margin: 0 auto var(--space-md);
+  max-width: 560px;
+  margin: 0 auto var(--space-sm);
   position: relative;
 }
 
 .search-input {
   width: 100%;
-  min-height: var(--touch-target-min);
-  padding: var(--space-xs) 80px var(--space-xs) 44px;
+  min-height: 50px;
+  padding: 0 84px 0 48px;
   font-family: inherit;
   font-size: var(--font-size-base);
-  border: 1.5px solid var(--color-gold-border);
+  color: var(--color-neutral-dark);
+  border: 1px solid var(--color-gold-border);
   border-radius: var(--radius-full);
   outline: none;
   transition: var(--transition-micro);
-  background-color: var(--color-surface-ivory);
-  box-shadow: var(--shadow-sm);
+  background-color: #FFFFFF;
+  box-shadow: var(--shadow-md);
   text-overflow: ellipsis;
+}
+
+.search-input::placeholder {
+  color: var(--color-neutral-muted);
+}
+
+.search-input:hover {
+  border-color: var(--color-gold);
 }
 
 .search-input:focus {
   border-color: var(--color-gold);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
-  background-color: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(200, 162, 74, 0.18), var(--shadow-md);
 }
 
 .search-icon {
   position: absolute;
-  left: 16px;
+  left: 18px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--color-gold);
+  color: var(--color-gold-ink);
   pointer-events: none;
   width: 18px;
   height: 18px;
@@ -49,14 +59,15 @@
 
 .search-clear-btn {
   position: absolute;
-  right: 12px;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
   background: transparent;
   border: none;
-  color: var(--color-text-muted);
+  color: var(--color-neutral-muted);
   cursor: pointer;
-  padding: 4px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -64,9 +75,11 @@
   transition: var(--transition-micro);
 }
 
-.search-clear-btn:hover {
+.search-clear-btn:hover,
+.search-clear-btn:focus-visible {
   color: var(--color-danger);
-  background: rgba(192, 57, 43, 0.1);
+  background: rgba(180, 35, 24, 0.08);
+  outline: none;
 }
 
 .search-clear-btn.hidden {
@@ -79,25 +92,27 @@
   top: 50%;
   transform: translateY(-50%);
   font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  background: rgba(11, 27, 54, 0.06);
-  border: 1px solid var(--color-border);
-  padding: 2px 6px;
-  border-radius: 4px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-neutral-muted);
+  background: var(--color-surface-ivory);
+  border: 1px solid var(--color-neutral-border);
+  padding: 3px 8px;
+  border-radius: 6px;
   pointer-events: none;
 }
 
-/* Floating Category Deck Wrapper */
+/* Category Ribbon Deck */
 .category-nav-wrapper {
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
-  border: 1.5px solid var(--color-gold-border);
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--color-gold-border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 4px 20px rgba(11, 27, 54, 0.05);
+  box-shadow: var(--shadow-sm);
 }
 
 .category-nav {
@@ -107,7 +122,7 @@
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scroll-snap-type: x mandatory;
-  padding: 4px 4px;
+  padding: 2px;
   scrollbar-width: none;
   white-space: nowrap;
 }
@@ -119,15 +134,15 @@
 .category-tab {
   flex-shrink: 0;
   scroll-snap-align: start;
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1.5px solid var(--color-neutral-border);
+  min-height: var(--touch-target-min);
+  padding: 0 18px;
+  border: 1px solid transparent;
   border-radius: var(--radius-full);
-  background: #FFFFFF;
-  color: var(--color-primary-dark);
+  background: transparent;
+  color: var(--color-neutral-dark);
   font-family: inherit;
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: var(--transition-micro);
   display: inline-flex;
@@ -135,76 +150,59 @@
   gap: 8px;
 }
 
-.category-tab:first-child {
-  margin-left: 2px;
-}
-
-.category-tab:last-child {
-  margin-right: 2px;
-}
-
 .category-tab svg.lucide {
   width: 16px;
   height: 16px;
-  color: var(--color-primary);
+  color: var(--color-gold-ink);
   transition: var(--transition-micro);
 }
 
 .tab-count-pill {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--radius-full);
-  background-color: var(--color-secondary-blue-light);
-  color: var(--color-primary);
-  border: 1px solid var(--color-neutral-border);
+  background-color: var(--color-surface-ivory);
+  color: var(--color-neutral-muted);
+  transition: var(--transition-micro);
 }
 
 .category-tab:hover,
 .category-tab:focus-visible {
-  border-color: var(--color-gold);
-  color: var(--color-primary);
   background-color: var(--color-gold-light);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
+  border-color: var(--color-gold-border);
+  color: var(--color-primary-dark);
   outline: none;
 }
 
-/* Active Category Tab - Clean Gold Glow & High Contrast */
 .category-tab.active {
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-  color: #FFE89C;
-  border: 1.5px solid var(--color-gold);
-  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
-  font-weight: 700;
-  transform: translateY(-2px);
+  color: #FFFFFF;
+  border-color: var(--color-gold);
+  box-shadow: 0 6px 18px rgba(9, 21, 41, 0.2);
+  font-weight: 600;
 }
 
 .category-tab.active svg.lucide {
-  color: #FFE89C;
+  color: var(--color-gold-soft);
 }
 
 .category-tab.active .tab-count-pill {
-  background: linear-gradient(135deg, var(--color-gold) 0%, #B38F24 100%);
+  background: var(--color-gold);
   color: var(--color-primary-dark);
-  border: none;
-  font-weight: 800;
-  box-shadow: 0 2px 6px rgba(212, 175, 55, 0.4);
+  font-weight: 700;
 }
 
-/* Responsive Nav & Search Queries */
 @media (max-width: 768px) {
   .controls-container {
-    padding: 10px 10px 4px;
-  }
-
-  .search-wrapper {
-    margin-bottom: 10px;
+    margin-top: -12px;
+    padding: 0 12px 4px;
   }
 
   .search-input {
+    min-height: 46px;
     padding-right: 44px;
-    font-size: 0.88rem;
+    font-size: 0.92rem;
   }
 
   .search-shortcut {
@@ -212,13 +210,12 @@
   }
 
   .category-nav-wrapper {
-    padding: 6px 4px;
+    padding: 6px;
     border-radius: var(--radius-md);
   }
 
   .category-tab {
-    padding: 0 12px;
-    font-size: 0.8rem;
-    min-height: 40px;
+    padding: 0 14px;
+    font-size: 0.84rem;
   }
 }

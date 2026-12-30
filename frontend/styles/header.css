@@ -1,62 +1,73 @@
 /* ==========================================================
-   MAIN APP HEADER STYLES - STICKY LUXURY NAV
+   APP HEADER — OBSIDIAN GLASS & ANTIQUE BRASS
    ========================================================== */
 
 .app-header {
-  background: rgba(11, 27, 54, 0.95);
-  backdrop-filter: blur(12px);
+  background: rgba(9, 21, 41, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   color: #FFFFFF;
   position: sticky;
   top: 0;
   z-index: 100;
-  border-bottom: 1.5px solid var(--color-gold-border);
-  box-shadow: 0 4px 20px rgba(11, 27, 54, 0.25);
+  border-bottom: 1px solid var(--color-gold-border);
+  box-shadow: 0 8px 28px rgba(9, 21, 41, 0.22);
 }
 
 .header-container {
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 12px var(--space-md);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--space-sm);
 }
 
 .brand-logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
+  gap: 12px;
+  min-height: var(--touch-target-min);
   text-decoration: none;
   color: #FFFFFF;
-  font-family: var(--font-serif);
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  transition: var(--transition-micro);
+}
+
+.brand-logo:hover .brand-logo-img {
+  border-color: var(--color-gold-soft);
 }
 
 .brand-logo-img {
-  height: 52px;
-  width: 52px;
+  height: 44px;
+  width: 44px;
   object-fit: contain;
   border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gold-border);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 3px;
   display: block;
+  transition: var(--transition-micro);
 }
 
 .brand-name {
   font-family: var(--font-serif);
-  font-size: var(--font-size-xl);
-  font-weight: 800;
-  letter-spacing: 1.5px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   color: #FFFFFF;
-  margin-right: 4px;
+  line-height: 1;
 }
 
 .brand-badge {
-  background: linear-gradient(135deg, var(--color-gold) 0%, #B38F24 100%);
-  color: var(--color-primary-dark);
+  background: transparent;
+  color: var(--color-gold-soft);
+  border: 1px solid var(--color-gold-border);
   font-family: var(--font-family);
-  font-size: 0.7rem;
-  font-weight: 800;
-  padding: 2px 8px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  padding: 4px 10px;
   border-radius: var(--radius-full);
   text-transform: uppercase;
 }
@@ -64,63 +75,67 @@
 .admin-portal-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: rgba(212, 175, 55, 0.15);
-  color: var(--color-gold);
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--touch-target-min);
+  background: rgba(200, 162, 74, 0.1);
+  color: var(--color-gold-soft);
   border: 1px solid var(--color-gold-border);
-  padding: 6px 14px;
-  border-radius: var(--radius-md);
+  padding: 0 18px;
+  border-radius: var(--radius-full);
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-decoration: none;
   transition: var(--transition-micro);
 }
 
-.admin-portal-link:hover, .admin-portal-link:focus-visible {
+.admin-portal-link svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+
+.admin-portal-link:hover,
+.admin-portal-link:focus-visible {
   background: var(--color-gold);
   color: var(--color-primary-dark);
   border-color: var(--color-gold);
   box-shadow: var(--shadow-gold);
+  transform: translateY(-1px);
+  outline: none;
 }
 
-/* Responsive Header Queries */
 @media (max-width: 768px) {
   .header-container {
-    padding: 8px 12px;
-    gap: 8px;
+    padding: 8px 16px;
     flex-wrap: nowrap;
   }
 
   .brand-logo {
+    gap: 8px;
     min-width: 0;
-    flex-shrink: 1;
-    overflow: hidden;
   }
 
   .brand-logo-img {
     height: 36px;
     width: 36px;
-    flex-shrink: 0;
   }
 
   .brand-name {
-    font-size: 1.05rem;
-    letter-spacing: 0.5px;
+    font-size: 1.15rem;
+    letter-spacing: 0.12em;
     white-space: nowrap;
   }
 
   .brand-badge {
-    display: none !important;
+    display: none;
   }
 
   .admin-portal-link {
-    flex-shrink: 0;
-    padding: 6px 10px;
-    font-size: 0.78rem;
+    padding: 0 12px;
+    font-size: 0.8rem;
     white-space: nowrap;
-    min-height: 40px;
+    flex-shrink: 0;
   }
 }
-
-
