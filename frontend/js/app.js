@@ -1,4 +1,5 @@
 import { fetchCategories, fetchMenuItems, fetchMenuItemsSync } from './api.js';
+import { resolveAdminUrl, resolveAdminUrlWithFallback } from './utils.js';
 import { openModal, closeModal, isModalOpen } from './modal.js';
 import {
   renderCategoryTabs,
@@ -53,17 +54,12 @@ function checkAdminAccessVisibility() {
     }
   }
 
-  let targetUrl = '/admin/?from=frontend';
-  if (window.location.port === '3000') {
-    targetUrl = `${window.location.protocol}//${window.location.hostname}:3001/?from=frontend`;
-  } else if (window.location.protocol === 'file:') {
-    targetUrl = '../admin/index.html?from=frontend';
-  } else if (window.location.pathname.includes('/frontend/')) {
-    targetUrl = window.location.pathname.replace(/\/frontend\/.*/, '/admin/index.html?from=frontend');
-  }
-
-  adminPortalLink.href = targetUrl;
+  adminPortalLink.href = resolveAdminUrl();
   adminPortalLink.style.display = 'inline-flex';
+
+  resolveAdminUrlWithFallback().then((resolvedUrl) => {
+    adminPortalLink.href = resolvedUrl;
+  });
 
   let hasAdminSession = false;
   try {

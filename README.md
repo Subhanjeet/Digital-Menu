@@ -280,16 +280,30 @@ Never put the key in public frontend source code or commit it to Git.
 
 ## ☁️ Deployment notes
 
-This repository contains three independently served parts: customer frontend, admin frontend, and Express API.
+### Option 1: Unified Vercel deployment (Recommended)
 
-1. Deploy `frontend/` as a static site or serve it from the backend.
-2. Deploy `admin/` as a separate static site or serve it from the backend.
-3. Deploy `backend/` to a Node.js host that supports a long-running Express server and MySQL network access.
-4. Configure the frontend API base URL to point to the deployed backend.
-5. Set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` in the backend host.
-6. Set a strong `ADMIN_API_KEY` on the backend and configure `CORS_ORIGINS` with the exact customer and admin frontend origins.
+Deploy the **repository root** (`.` — leave **Root Directory** empty) as a single Vercel project. The included `vercel.json` and `api/index.js` serve all three parts on the same origin:
 
-The Vercel links above are the current project links in this README. A Vercel static deployment of the frontend does not by itself run the Express/MySQL backend. Verify API connectivity and write operations after deployment.
+- Customer menu: `/`
+- Admin dashboard: `/admin/` (automatically redirects `/admin` → `/admin/`)
+- Express API: `/api/*`
+
+Set these environment variables in Vercel Project Settings:
+
+- **Persistent storage (choose one):**
+  - **Vercel KV / Upstash Redis (easiest):** Add Upstash Redis from Vercel's **Storage** tab — Vercel automatically sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+  - **MySQL:** Set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`.
+- **Admin security:** Set `ADMIN_API_KEY` (required in production — without it, `POST`/`PUT`/`PATCH`/`DELETE` return `503`).
+
+> **Important:** Without MySQL or Vercel KV / Upstash Redis, serverless functions run in temporary per-instance memory mode (`storage: "memory"`), so edits won't persist across Vercel instances or customer devices. Check `/api/status` to confirm `storage` is `"mysql"` or `"kv"`.
+
+### Option 2: Separate deployments
+
+If you deploy `frontend/` and `admin/` as separate Vercel projects:
+
+- Customer ↔ Admin links automatically fall back between `subhanjeet-digital-menu.vercel.app` and `subhanjeet-admin-digital-menu.vercel.app`.
+- To point to a custom API or alternate domain without editing JavaScript, set the `<meta>` tags (`api-base-url`, `admin-url`, `customer-url`) in `frontend/index.html` and `admin/index.html`, or define `window.__MENU_CONFIG__`.
+- Both Vercel origins are allowed by default in backend CORS; override or extend via `CORS_ORIGINS`.
 
 ## 🧪 Quick verification
 
@@ -320,3 +334,4 @@ The repository currently does not include a dedicated license file. Contact the 
 <p align="center">
   Built with 🍽️ by <a href="https://github.com/Subhanjeet">Subhanjeet</a>
 </p>
+

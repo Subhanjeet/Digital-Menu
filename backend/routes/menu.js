@@ -1,18 +1,21 @@
 /**
- * Express Menu Router with MySQL Pool, Cache Fallback, Validation & Optional Admin Auth
+ * Express Menu Router with MySQL -> Vercel KV/Upstash -> In-Memory Fallback
  */
 
 const crypto = require('crypto');
 const express = require('express');
 const router = express.Router();
 const { getPool } = require('../config/db');
+const { isKvConfigured, readKvState, writeKvState } = require('../config/kvStore');
 const { FALLBACK_CATEGORIES, FALLBACK_MENU_ITEMS } = require('../data/fallbackData');
 
 let cacheCategories = FALLBACK_CATEGORIES.map((c) => ({ ...c }));
 let cacheMenuItems = FALLBACK_MENU_ITEMS.map((i) => ({ ...i }));
 let lastCacheTime = 0;
 let lastDataSource = 'fallback';
-const CACHE_TTL_MS = 30000;
+let lastStorageMode = 'memory';
+const MYSQL_CACHE_TTL_MS = 30000;
+const KV_CACHE_TTL_MS = 2000;
 
 const DB_OFFLINE_CODES = new Set([
   'ECONNREFUSED',
@@ -69,7 +72,7 @@ function parseItemPayload(body, categories) {
     return { data: null, error: 'A valid category_id is required.' };
   }
 
-  const category = categories.find((c) => c.id === categoryId);
+  const category = categories.find((c) => Number(c.id) === categoryId);
   if (!category) {
     return { data: null, error: 'Selected category does not exist.' };
   }
@@ -161,32 +164,68 @@ function requireAdminAuth(req, res, next) {
   return next();
 }
 
-async function getCachedData(includeUnavailable = false) {
+async function loadStateFromBackingStore(forceRefresh = false) {
   const now = Date.now();
+  const ttl = lastStorageMode === 'kv' ? KV_CACHE_TTL_MS : MYSQL_CACHE_TTL_MS;
 
-  if (now - lastCacheTime > CACHE_TTL_MS) {
-    try {
-      const dbPool = getPool();
-      const [catRows] = await dbPool.query(
-        'SELECT * FROM categories WHERE is_active = TRUE ORDER BY display_order ASC'
-      );
-      const [itemRows] = await dbPool.query(
-        `SELECT m.*, c.slug AS category_slug, c.name AS category_name
-         FROM menu_items m
-         JOIN categories c ON m.category_id = c.id
-         ORDER BY m.is_chef_special DESC, m.id ASC`
-      );
-      cacheCategories = Array.isArray(catRows) ? catRows : [];
-      cacheMenuItems = Array.isArray(itemRows) ? itemRows : [];
-      lastDataSource = 'live';
+  if (!forceRefresh && lastCacheTime > 0 && now - lastCacheTime < ttl) {
+    return;
+  }
+
+  // 1. Try MySQL first
+  try {
+    const dbPool = getPool();
+    const [catRows] = await dbPool.query(
+      'SELECT * FROM categories WHERE is_active = TRUE ORDER BY display_order ASC'
+    );
+    const [itemRows] = await dbPool.query(
+      `SELECT m.*, c.slug AS category_slug, c.name AS category_name
+       FROM menu_items m
+       JOIN categories c ON m.category_id = c.id
+       ORDER BY m.is_chef_special DESC, m.id ASC`
+    );
+    cacheCategories = Array.isArray(catRows) ? catRows : [];
+    cacheMenuItems = Array.isArray(itemRows) ? itemRows : [];
+    lastDataSource = 'live';
+    lastStorageMode = 'mysql';
+    lastCacheTime = now;
+    return;
+  } catch (err) {
+    if (!isDbOfflineError(err)) {
       lastCacheTime = now;
-    } catch (err) {
-      if (lastDataSource !== 'live') {
-        lastDataSource = 'fallback';
-      }
-      lastCacheTime = now;
+      return;
     }
   }
+
+  // 2. Try Vercel KV / Upstash Redis if configured
+  if (isKvConfigured()) {
+    try {
+      const kvState = await readKvState();
+      if (kvState) {
+        cacheCategories = kvState.categories;
+        cacheMenuItems = kvState.items;
+      } else {
+        cacheCategories = FALLBACK_CATEGORIES.map((c) => ({ ...c }));
+        cacheMenuItems = FALLBACK_MENU_ITEMS.map((i) => ({ ...i }));
+        await writeKvState(cacheCategories, cacheMenuItems);
+      }
+      lastDataSource = 'live';
+      lastStorageMode = 'kv';
+      lastCacheTime = now;
+      return;
+    } catch {
+      // Fall back to in-memory copy
+    }
+  }
+
+  // 3. In-memory fallback
+  lastDataSource = 'fallback';
+  lastStorageMode = 'memory';
+  lastCacheTime = now;
+}
+
+async function getCachedData(includeUnavailable = false, forceRefresh = false) {
+  await loadStateFromBackingStore(forceRefresh);
 
   const items = includeUnavailable
     ? cacheMenuItems.slice()
@@ -195,16 +234,33 @@ async function getCachedData(includeUnavailable = false) {
   return {
     categories: cacheCategories.slice(),
     items,
-    source: lastDataSource
+    source: lastDataSource,
+    storage: lastStorageMode
   };
 }
+
+async function persistFallbackMutation() {
+  if (!isKvConfigured()) {
+    return { source: 'fallback', storage: 'memory' };
+  }
+  await writeKvState(cacheCategories, cacheMenuItems);
+  lastDataSource = 'live';
+  lastStorageMode = 'kv';
+  invalidateCache();
+  return { source: 'live', storage: 'kv' };
+}
+
+router.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 
 /**
  * GET /api/categories
  */
 router.get('/categories', async (req, res) => {
-  const { categories, source } = await getCachedData(true);
-  return res.status(200).json({ data: categories, error: null, source });
+  const { categories, source, storage } = await getCachedData(true);
+  return res.status(200).json({ data: categories, error: null, source, storage });
 });
 
 /**
@@ -214,7 +270,7 @@ router.get('/menu', async (req, res) => {
   const { category, search, dietFilter, admin, includeUnavailable } = req.query;
   const isAdminReq = admin === 'true' || includeUnavailable === 'true';
 
-  const { items, source } = await getCachedData(isAdminReq);
+  const { items, source, storage } = await getCachedData(isAdminReq);
   let filtered = items;
 
   if (dietFilter === 'veg' || category === 'veg') {
@@ -237,7 +293,7 @@ router.get('/menu', async (req, res) => {
     );
   }
 
-  return res.status(200).json({ data: filtered, error: null, source });
+  return res.status(200).json({ data: filtered, error: null, source, storage });
 });
 
 /**
@@ -248,28 +304,29 @@ router.get('/menu/:id', async (req, res) => {
     return res.status(400).json({ data: null, error: 'Invalid menu item ID.' });
   }
   const itemId = parseInt(req.params.id, 10);
-  const { items, source } = await getCachedData(true);
+  const { items, source, storage } = await getCachedData(true);
   const item = items.find((entry) => Number(entry.id) === itemId);
 
   if (!item) {
     return res.status(404).json({ data: null, error: 'Menu item not found.' });
   }
 
-  return res.status(200).json({ data: item, error: null, source });
+  return res.status(200).json({ data: item, error: null, source, storage });
 });
 
 /**
  * POST /api/menu
  */
 router.post('/menu', requireAdminAuth, async (req, res) => {
-  const { categories, source } = await getCachedData(true);
+  const { categories } = await getCachedData(true, isKvConfigured());
   const { data: payload, error } = parseItemPayload(req.body, categories);
   if (error) {
     return res.status(400).json({ data: null, error });
   }
 
   let newItemId = Date.now();
-  let usedSource = source;
+  let usedSource = 'fallback';
+  let usedStorage = 'memory';
 
   try {
     const dbPool = getPool();
@@ -285,12 +342,13 @@ router.post('/menu', requireAdminAuth, async (req, res) => {
     );
     newItemId = result.insertId;
     usedSource = 'live';
+    usedStorage = 'mysql';
     lastDataSource = 'live';
+    lastStorageMode = 'mysql';
   } catch (err) {
     if (!isDbOfflineError(err)) {
       return res.status(500).json({ data: null, error: 'Failed to create menu item.' });
     }
-    usedSource = 'fallback';
   }
 
   const newItem = {
@@ -301,11 +359,20 @@ router.post('/menu', requireAdminAuth, async (req, res) => {
   };
 
   cacheMenuItems.unshift(newItem);
-  if (usedSource === 'live') {
+  if (usedStorage === 'mysql') {
     invalidateCache();
+  } else {
+    try {
+      const saved = await persistFallbackMutation();
+      usedSource = saved.source;
+      usedStorage = saved.storage;
+    } catch {
+      cacheMenuItems.shift();
+      return res.status(500).json({ data: null, error: 'Failed to save menu item to KV store.' });
+    }
   }
 
-  return res.status(201).json({ data: newItem, error: null, source: usedSource });
+  return res.status(201).json({ data: newItem, error: null, source: usedSource, storage: usedStorage });
 });
 
 /**
@@ -317,14 +384,15 @@ router.put('/menu/:id', requireAdminAuth, async (req, res) => {
   }
   const itemId = parseInt(req.params.id, 10);
 
-  const { categories, source } = await getCachedData(true);
+  const { categories } = await getCachedData(true, isKvConfigured());
   const { data: payload, error } = parseItemPayload(req.body, categories);
   if (error) {
     return res.status(400).json({ data: null, error });
   }
 
-  let usedSource = source;
   const existingIndex = cacheMenuItems.findIndex((item) => Number(item.id) === itemId);
+  let usedSource = 'fallback';
+  let usedStorage = 'memory';
 
   try {
     const dbPool = getPool();
@@ -345,22 +413,24 @@ router.put('/menu/:id', requireAdminAuth, async (req, res) => {
       return res.status(404).json({ data: null, error: 'Menu item not found.' });
     }
     usedSource = 'live';
+    usedStorage = 'mysql';
     lastDataSource = 'live';
+    lastStorageMode = 'mysql';
   } catch (err) {
     if (!isDbOfflineError(err)) {
       return res.status(500).json({ data: null, error: 'Failed to update menu item.' });
     }
-    usedSource = 'fallback';
     if (existingIndex === -1) {
       return res.status(404).json({ data: null, error: 'Menu item not found.' });
     }
   }
 
+  const previousItem = existingIndex !== -1 ? cacheMenuItems[existingIndex] : null;
   const updatedItem = {
     id: itemId,
     ...payload,
-    currency: existingIndex !== -1 ? (cacheMenuItems[existingIndex].currency || '₹') : '₹',
-    rating: existingIndex !== -1 ? (cacheMenuItems[existingIndex].rating || '4.8') : '4.8'
+    currency: previousItem ? (previousItem.currency || '₹') : '₹',
+    rating: previousItem ? (previousItem.rating || '4.8') : '4.8'
   };
 
   if (existingIndex !== -1) {
@@ -368,11 +438,21 @@ router.put('/menu/:id', requireAdminAuth, async (req, res) => {
   } else {
     cacheMenuItems.unshift(updatedItem);
   }
-  if (usedSource === 'live') {
+
+  if (usedStorage === 'mysql') {
     invalidateCache();
+  } else {
+    try {
+      const saved = await persistFallbackMutation();
+      usedSource = saved.source;
+      usedStorage = saved.storage;
+    } catch {
+      if (previousItem && existingIndex !== -1) cacheMenuItems[existingIndex] = previousItem;
+      return res.status(500).json({ data: null, error: 'Failed to update menu item in KV store.' });
+    }
   }
 
-  return res.status(200).json({ data: updatedItem, error: null, source: usedSource });
+  return res.status(200).json({ data: updatedItem, error: null, source: usedSource, storage: usedStorage });
 });
 
 /**
@@ -391,9 +471,12 @@ router.patch('/menu/:id/availability', requireAdminAuth, async (req, res) => {
     return res.status(400).json({ data: null, error: 'is_available must be a boolean or 0/1.' });
   }
 
+  await getCachedData(true, isKvConfigured());
+
   const availFlag = toBooleanFlag(req.body.is_available, 1);
   const existingItem = cacheMenuItems.find((item) => Number(item.id) === itemId);
-  let usedSource = lastDataSource;
+  let usedSource = 'fallback';
+  let usedStorage = 'memory';
 
   try {
     const dbPool = getPool();
@@ -405,25 +488,42 @@ router.patch('/menu/:id/availability', requireAdminAuth, async (req, res) => {
       return res.status(404).json({ data: null, error: 'Menu item not found.' });
     }
     usedSource = 'live';
+    usedStorage = 'mysql';
     lastDataSource = 'live';
+    lastStorageMode = 'mysql';
   } catch (err) {
     if (!isDbOfflineError(err)) {
       return res.status(500).json({ data: null, error: 'Failed to update availability.' });
     }
-    usedSource = 'fallback';
     if (!existingItem) {
       return res.status(404).json({ data: null, error: 'Menu item not found.' });
     }
   }
 
+  const prevAvail = existingItem ? existingItem.is_available : 1;
   if (existingItem) {
     existingItem.is_available = availFlag;
   }
-  if (usedSource === 'live') {
+
+  if (usedStorage === 'mysql') {
     invalidateCache();
+  } else {
+    try {
+      const saved = await persistFallbackMutation();
+      usedSource = saved.source;
+      usedStorage = saved.storage;
+    } catch {
+      if (existingItem) existingItem.is_available = prevAvail;
+      return res.status(500).json({ data: null, error: 'Failed to save availability to KV store.' });
+    }
   }
 
-  return res.status(200).json({ data: { id: itemId, is_available: availFlag }, error: null, source: usedSource });
+  return res.status(200).json({
+    data: { id: itemId, is_available: availFlag },
+    error: null,
+    source: usedSource,
+    storage: usedStorage
+  });
 });
 
 /**
@@ -434,8 +534,12 @@ router.delete('/menu/:id', requireAdminAuth, async (req, res) => {
     return res.status(400).json({ data: null, error: 'Invalid menu item ID.' });
   }
   const itemId = parseInt(req.params.id, 10);
+
+  await getCachedData(true, isKvConfigured());
+
   const existingIndex = cacheMenuItems.findIndex((item) => Number(item.id) === itemId);
-  let usedSource = lastDataSource;
+  let usedSource = 'fallback';
+  let usedStorage = 'memory';
 
   try {
     const dbPool = getPool();
@@ -444,23 +548,40 @@ router.delete('/menu/:id', requireAdminAuth, async (req, res) => {
       return res.status(404).json({ data: null, error: 'Menu item not found.' });
     }
     usedSource = 'live';
+    usedStorage = 'mysql';
     lastDataSource = 'live';
+    lastStorageMode = 'mysql';
   } catch (err) {
     if (!isDbOfflineError(err)) {
       return res.status(500).json({ data: null, error: 'Failed to delete menu item.' });
     }
-    usedSource = 'fallback';
     if (existingIndex === -1) {
       return res.status(404).json({ data: null, error: 'Menu item not found.' });
     }
   }
 
+  const prevItems = cacheMenuItems.slice();
   cacheMenuItems = cacheMenuItems.filter((item) => Number(item.id) !== itemId);
-  if (usedSource === 'live') {
+
+  if (usedStorage === 'mysql') {
     invalidateCache();
+  } else {
+    try {
+      const saved = await persistFallbackMutation();
+      usedSource = saved.source;
+      usedStorage = saved.storage;
+    } catch {
+      cacheMenuItems = prevItems;
+      return res.status(500).json({ data: null, error: 'Failed to delete menu item from KV store.' });
+    }
   }
 
-  return res.status(200).json({ data: { success: true, id: itemId }, error: null, source: usedSource });
+  return res.status(200).json({
+    data: { success: true, id: itemId },
+    error: null,
+    source: usedSource,
+    storage: usedStorage
+  });
 });
 
 module.exports = router;

@@ -5,6 +5,7 @@
 import {
   fetchCategories,
   fetchMenuItems,
+  fetchServerStatus,
   createMenuItem,
   updateMenuItem,
   deleteMenuItem,
@@ -16,6 +17,7 @@ import {
   isFlagTrue,
   isItemAvailable,
   resolveImagePath,
+  resolveCustomerUrl,
   FALLBACK_IMAGE_URL
 } from './utils.js';
 
@@ -288,22 +290,11 @@ function closeDeleteModal() {
   itemToDeleteId = null;
 }
 
-function resolveCustomerUrl() {
-  if (window.location.protocol === 'file:') {
-    return '../frontend/index.html?from=admin';
-  }
-  if (window.location.port === '3001') {
-    return `${window.location.protocol}//${window.location.hostname}:3000/?from=admin`;
-  }
-  if (window.location.pathname.includes('/admin')) {
-    return `${window.location.pathname.replace(/\/admin.*/, '/')}?from=admin`;
-  }
-  return `${window.location.origin}/?from=admin`;
-}
+let serverNoticeMessage = '';
 
 async function refreshInventory({ forceRender = false } = {}) {
   const result = await fetchMenuItems('all', '', 'all', true);
-  showConnectionBanner(result.error);
+  showConnectionBanner(result.error || serverNoticeMessage);
 
   const fingerprint = JSON.stringify(result.data);
   if (!forceRender && fingerprint === lastDataFingerprint) {
@@ -317,7 +308,19 @@ async function refreshInventory({ forceRender = false } = {}) {
 
 async function initDashboard() {
   renderLoadingRow();
-  const catResult = await fetchCategories();
+  const [catResult, status] = await Promise.all([
+    fetchCategories(),
+    fetchServerStatus()
+  ]);
+
+  if (status && status.isAuthRequired && !status.isAuthConfigured) {
+    serverNoticeMessage = 'Admin write endpoints are disabled until ADMIN_API_KEY is set in your backend/Vercel environment variables.';
+  } else if (status && status.storage === 'memory') {
+    serverNoticeMessage = 'Temporary memory mode: connect MySQL (DB_*) or Vercel KV / Upstash Redis (KV_REST_API_URL, KV_REST_API_TOKEN) so changes sync across all customers and devices.';
+  } else {
+    serverNoticeMessage = '';
+  }
+
   allCategories = catResult.data;
   populateCategories();
 

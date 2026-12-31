@@ -1,6 +1,8 @@
 /**
- * Admin Shared HTML Escaping, Flag & URL Helpers
+ * Admin Shared HTML Escaping, Flag & URL Resolution Helpers
  */
+
+import { DEFAULT_CUSTOMER_URL, getApiBaseOverride, getCustomerUrlOverride } from './config.js';
 
 export const FALLBACK_IMAGE_URL = './images/default-dish.jpg';
 
@@ -46,7 +48,19 @@ export function resolveImagePath(url) {
   return FALLBACK_IMAGE_URL;
 }
 
+function stripTrailingSlash(url) {
+  return url.replace(/\/+$/, '');
+}
+
+function appendFromParam(baseUrl, fromValue) {
+  const separator = baseUrl.includes('?') ? '&' : '?';
+  return `${baseUrl}${separator}from=${fromValue}`;
+}
+
 export function resolveApiBaseUrl() {
+  const override = getApiBaseOverride();
+  if (override) return stripTrailingSlash(override);
+
   if (typeof window === 'undefined' || !window.location) {
     return 'http://localhost:5000/api';
   }
@@ -58,4 +72,25 @@ export function resolveApiBaseUrl() {
     return `${origin}/api`;
   }
   return 'http://localhost:5000/api';
+}
+
+export function resolveCustomerUrl() {
+  const override = getCustomerUrlOverride();
+  if (override) return appendFromParam(override, 'admin');
+
+  if (typeof window === 'undefined' || !window.location) {
+    return '/?from=admin';
+  }
+
+  const { protocol, hostname, port, pathname } = window.location;
+  if (protocol === 'file:') {
+    return '../frontend/index.html?from=admin';
+  }
+  if (port === '3001') {
+    return `${protocol}//${hostname}:3000/?from=admin`;
+  }
+  if (port === '5000' || pathname.startsWith('/admin')) {
+    return `${pathname.replace(/\/admin.*/, '/') || '/'}?from=admin`;
+  }
+  return appendFromParam(DEFAULT_CUSTOMER_URL, 'admin');
 }

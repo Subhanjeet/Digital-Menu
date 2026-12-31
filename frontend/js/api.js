@@ -80,6 +80,17 @@ export async function fetchCategories() {
   return { data: fetchCategoriesSync(), error: null, source: 'fallback' };
 }
 
+function hasLocalAdminEdits() {
+  try {
+    return Boolean(
+      localStorage.getItem('royal_menu_last_updated') &&
+      localStorage.getItem('royal_menu_custom_items')
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function fetchMenuItems(category = 'all', searchQuery = '', dietFilter = 'all') {
   const params = new URLSearchParams({
     category,
@@ -99,19 +110,29 @@ export async function fetchMenuItems(category = 'all', searchQuery = '', dietFil
 
     const json = await res.json();
     if (Array.isArray(json.data)) {
+      if (json.storage === 'memory' && hasLocalAdminEdits()) {
+        liveItemsCache = getInitialLocalItems();
+        return {
+          data: fetchMenuItemsSync(category, searchQuery, dietFilter),
+          error: null,
+          source: 'fallback',
+          storage: 'memory'
+        };
+      }
       if (category === 'all' && !searchQuery && dietFilter === 'all') {
         liveItemsCache = json.data;
       }
-      return { data: json.data, error: null, source: json.source || 'live' };
+      return { data: json.data, error: null, source: json.source || 'live', storage: json.storage || 'mysql' };
     }
   } catch {
     liveItemsCache = getInitialLocalItems();
     return {
       data: fetchMenuItemsSync(category, searchQuery, dietFilter),
       error: 'Live menu server is offline. Showing saved menu.',
-      source: 'fallback'
+      source: 'fallback',
+      storage: 'memory'
     };
   }
 
-  return { data: fetchMenuItemsSync(category, searchQuery, dietFilter), error: null, source: 'fallback' };
+  return { data: fetchMenuItemsSync(category, searchQuery, dietFilter), error: null, source: 'fallback', storage: 'memory' };
 }

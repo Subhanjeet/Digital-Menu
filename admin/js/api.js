@@ -129,6 +129,28 @@ export function fetchMenuItemsSync(category = 'all', searchQuery = '', dietFilte
   return items;
 }
 
+function hasLocalAdminEdits() {
+  try {
+    return Boolean(
+      localStorage.getItem('royal_menu_last_updated') &&
+      localStorage.getItem('royal_menu_custom_items')
+    );
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchServerStatus() {
+  try {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/status`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const json = await parseJsonSafe(res);
+    return json && json.data ? json.data : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchCategories() {
   try {
     const res = await fetchWithTimeout(`${API_BASE_URL}/categories`, { cache: 'no-store' });
@@ -170,11 +192,19 @@ export async function fetchMenuItems(category = 'all', searchQuery = '', dietFil
 
     const json = await parseJsonSafe(res);
     if (Array.isArray(json.data)) {
+      if (json.storage === 'memory' && hasLocalAdminEdits()) {
+        liveItemsCache = getInitialLocalItems();
+        return {
+          data: fetchMenuItemsSync(category, searchQuery, dietFilter, includeUnavailable),
+          error: null,
+          storage: 'memory'
+        };
+      }
       if (category === 'all' && !searchQuery && dietFilter === 'all' && includeUnavailable) {
         liveItemsCache = json.data;
         saveLocalCache();
       }
-      return { data: json.data, error: null };
+      return { data: json.data, error: null, storage: json.storage || 'mysql' };
     }
   } catch {
     return {
